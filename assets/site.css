@@ -988,8 +988,8 @@ transition:none!important}
 .game-feature{grid-template-columns:1.3fr 1fr;align-items:start}
 .game-feature h2{font-size:clamp(34px,3.3vw,48px)}
 .game-feature figcaption,.war-capture figcaption{font-size:14px;color:var(--muted);margin-top:12px}
-.portrait{position:relative;aspect-ratio:1;overflow:hidden;background:#dedbd0}
-.portrait img{position:absolute;top:0;left:0;width:400%;max-width:none;height:auto}
+.portrait{position:relative;aspect-ratio:2/3;overflow:hidden;background:#dedbd0}
+.portrait img{display:block;width:100%;height:auto}
 .portrait-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .portrait-trio .portrait:nth-child(2){transform:translateY(-22px)}
 .war-feature{padding-block:72px;background:var(--night);color:var(--paper)}
@@ -999,7 +999,7 @@ transition:none!important}
 .war-capture img{width:100%}
 .war-capture figcaption{color:#c1c9c8}
 .company-section{padding-block:80px}
-.character-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 30px}
+.character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 36px}
 .character-copy{padding-top:24px}
 .character-copy h3{font-size:34px;margin-block:10px 18px}
 .character-copy>p:last-child{font-size:18px;color:var(--muted)}
@@ -1027,3 +1027,9 @@ transition:none!important}
 .site-header{height:auto;min-height:112px}
 .home .hero{height:auto;min-height:800px;padding-bottom:110px}
 }
+
+.journal-figure{margin:38px 0 44px}
+.journal-figure img{width:100%;height:auto}
+.journal-figure figcaption{font-family:var(--sans);font-size:15px;line-height:1.55;color:var(--muted);margin-top:13px;padding-left:15px;border-left:2px solid var(--copper)}
+
+.art-note{max-width:680px;font-size:16px;color:var(--muted);margin:-10px 0 30px}
