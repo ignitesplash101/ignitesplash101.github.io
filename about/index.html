@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | Ryan Seet</title>
-  <meta name="description" content="Ryan Seet builds AI and quantitative systems for financial risk in Tokyo, pairing grounded language-model research with deterministic quantitative engines.">
+  <meta name="description" content="About Ryan Seet: financial risk modeling, applied machine learning, and tools built in Tokyo.">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
   <link rel="canonical" href="https://ignitesplash101.github.io/about/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="About">
-  <meta property="og:description" content="Ryan Seet builds AI and quantitative systems for financial risk in Tokyo, pairing grounded language-model research with deterministic quantitative engines.">
+  <meta property="og:description" content="About Ryan Seet: financial risk modeling, applied machine learning, and tools built in Tokyo.">
   <meta property="og:url" content="https://ignitesplash101.github.io/about/">
   <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
   <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
@@ -34,22 +34,16 @@
     </header>
   </div>
   <main id="main">
-    <div class="band"><div class="wrap intro"><h1>About</h1><p class="lead">Quantitative systems, applied machine learning, and honest model evaluation.</p></div></div>
+    <div class="band"><div class="wrap intro"><h1>About</h1><p class="lead">Based in Tokyo, working on financial risk models and applied machine learning.</p></div></div>
     <div class="body">
 <div class="wrap about-grid">
   <div class="prose">
-    <p>I’m Ryan Seet, based in Tokyo. I work at the intersection of quantitative risk modeling and applied machine learning, focusing on decision tools that keep uncertainty and failure modes visible.</p>
-    <p>My flagship independent project is <a href="/projects/#nami">nami</a>, a portfolio stress-testing workbench written in Rust and React. Alongside it, the <a href="/projects/">projects page</a> collects graduate quantitative and machine learning studies completed at Georgia Tech, including both solo and team work.</p>
+    <p>I’m Ryan Seet. I live in Tokyo and build quantitative tools for financial risk and applied machine learning.</p>
+    <p>My main side project is <a href="/projects/#nami">nami</a>, a portfolio stress-testing app written in Rust and React. The rest of the <a href="/projects/">projects page</a> covers solo and team coursework from Georgia Tech.</p>
 
-    <h2>How I build models</h2>
-    <dl class="principles">
-      <dt>Separate interpretation from arithmetic</dt>
-      <dd>Language models are useful for retrieving sources, selecting historical analogs, and framing macro scenarios. Portfolio returns, factor betas, and attribution belong in deterministic, tested numerical code.</dd>
-      <dt>Test models on regime breaks</dt>
-      <dd>Calm-period averages hide fragility. A 95% VaR model that looks calibrated over a quiet year can breach 13 times in a 24-day crash, and a linear housing model that wins at ward level can lose 4× in error at 250 m resolution.</dd>
-      <dt>Publish caveats beside headline numbers</dt>
-      <dd>Every empirical claim on this site traces to a public repository and names what the test left out: noisy LLM shock sizes, unpriced capital costs, frozen portfolio weights, or denominator drift in benchmark scoring.</dd>
-    </dl>
+    <h2>Approach</h2>
+    <p>With nami, I keep the language model out of the portfolio math. The model searches recent news, picks historical analogs, and suggests factor moves; a Rust engine calculates the portfolio returns and attribution so every run can be replayed and checked.</p>
+    <p>Most of my testing focuses on stress periods and edge cases. A 95% VaR model can look calibrated during a calm year and still break 13 times in a 24-day crash. A linear housing model can win across Tokyo wards and have four times the error on 250 m squares. Where a test has gaps (frozen portfolio weights, unpriced capital costs, noisy LLM shock sizes, or shifting evaluation subsets), I state them next to the numbers.</p>
 
     <h2>Contact</h2>
     <p>Code, documentation, and validation studies live on <a href="https://github.com/ignitesplash101">GitHub</a>.</p>
@@ -57,7 +51,7 @@
   </div>
 
   <aside class="about-aside" aria-label="Technical stack and links">
-    <h2>Technical stack</h2>
+    <h2>Tools</h2>
     <dl class="stack-list">
       <dt>Languages</dt>
       <dd>Rust, Python, SQL, TypeScript, JavaScript</dd>

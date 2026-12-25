@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects | Ryan Seet</title>
-  <meta name="description" content="Four projects by Ryan Seet: portfolio stress testing (nami), Value at Risk backtesting, housing price forecasting, and chart-reading vision-language models, each with empirical findings and caveats.">
+  <meta name="description" content="Four projects by Ryan Seet: nami portfolio stress testing, LSTM Value at Risk, Japanese housing forecasts, and chart-reading vision-language models.">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
   <link rel="canonical" href="https://ignitesplash101.github.io/projects/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projects">
-  <meta property="og:description" content="Four projects by Ryan Seet: portfolio stress testing (nami), Value at Risk backtesting, housing price forecasting, and chart-reading vision-language models, each with empirical findings and caveats.">
+  <meta property="og:description" content="Four projects by Ryan Seet: nami portfolio stress testing, LSTM Value at Risk, Japanese housing forecasts, and chart-reading vision-language models.">
   <meta property="og:url" content="https://ignitesplash101.github.io/projects/">
   <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
   <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
@@ -34,7 +34,7 @@
     </header>
   </div>
   <main id="main">
-    <div class="band"><div class="wrap intro"><h1>Projects</h1><p class="lead">Four systems in stress testing, tail risk, housing prices, and chart-reading VLMs. What each builds, what the data shows, and where it breaks.</p>
+    <div class="band"><div class="wrap intro"><h1>Projects</h1><p class="lead">Portfolio stress testing, daily Value at Risk, Japanese housing prices, and chart-reading vision models, with the main results and caveats for each.</p>
 <nav class="jump" aria-label="Jump to project">
   <a href="#nami">nami</a><a href="#lstm-var">LSTM VaR</a><a href="#hedonic-forecast">Hedonic Forecast</a><a href="#vlm-vanguard">VLM Vanguard</a>
 </nav>
@@ -43,12 +43,12 @@
 <section class="wrap project project-flagship" id="nami" aria-labelledby="nami-heading">
   <div class="project-text">
     <h2 id="nami-heading">nami</h2>
-    <p class="when">Flagship system, live demo</p>
-    <p>Describe a market shock in plain English or Japanese, such as a prolonged tariff war or a yen carry unwind, and nami turns it into portfolio P&amp;L, factor attribution, and uncertainty bounds. A language model selects historical analogs from 31 crises, retrieves cited news, and proposes factor moves inside empirical bounds. A separate Rust engine estimates betas across 28 factors and calculates every return deterministically.</p>
+    <p class="when">Main project, live demo</p>
+    <p>Type a market shock in English or Japanese, like a long tariff war or a yen carry unwind, and nami estimates the portfolio impact and factor breakdown. A language model picks analogs from 31 past crises, pulls cited news, and suggests factor moves within historical ranges. A Rust factor engine runs ridge regressions across 28 factors to calculate the portfolio return and uncertainty range.</p>
     <ol class="pipeline">
-      <li><strong>Grounded research.</strong> Selects 2 to 5 analogs from 31 market crises and grounds the scenario in cited news.</li>
-      <li><strong>Empirical envelope.</strong> Pulls realized analog moves to bound and audit every proposed factor shock.</li>
-      <li><strong>Deterministic Rust math.</strong> Estimates standardized ridge betas across 28 factors and prices the book with uncertainty bounds.</li>
+      <li><strong>Analog search.</strong> Picks 2 to 5 analogs from 31 past crises and checks recent news with citations.</li>
+      <li><strong>Historical ranges.</strong> Pulls realized factor moves from those analogs to bound the proposed shocks.</li>
+      <li><strong>Factor engine.</strong> Estimates 28-factor ridge betas in Rust and computes portfolio P&amp;L and attribution.</li>
       
     </ol>
     
@@ -64,7 +64,7 @@
       <div class="kpi"><dt>Sign accuracy (82/88)</dt><dd>93.2%</dd></div>
       
     </dl>
-    <p class="finding">Fed realized factor moves across 88 event and portfolio pairs from 2002 to 2025, the factor engine reproduces actual returns within 2.86 percentage points on average (median 1.61 points, r = 0.98). That validates the deterministic engine alone; in backdated tests, the language model’s own shock magnitudes remain much noisier than realized crisis moves.</p>
+    <p class="finding">Given realized factor moves across 88 event and portfolio pairs from 2002 to 2025, the engine landed within 2.86 percentage points of actual returns on average (median 1.61 points, r = 0.98). Separate backdated runs testing the language model’s own shock sizes had much larger errors (13.7 percentage points MAE).</p>
     <div class="chart-frame">
       <figure class="chart chart-replay"><svg class="at-m" viewBox="0 0 660 420" role="img" aria-label="Scatter chart of 88 historical event and portfolio pairs from 2002 to 2025: nami’s deterministic engine return against realized portfolio return. Mean absolute error is 2.86 percentage points, median error 1.61 points, sign accuracy 93.2%, and Pearson correlation 0.98. The largest misses are the 2020 liquidity rebound, where the engine underestimated US Tech by 33.8 points.">
 <text class="t strong small" x="58" y="16">Realized return</text>
@@ -306,7 +306,7 @@
 <text class="t quiet small halo" x="242.8" y="62.1" text-anchor="end">+80.3% vs +114.1%</text>
 <text class="t quiet small halo" x="207.4" y="186.3">Exact match</text>
 <text class="t strong small" x="338" y="335" text-anchor="end">Engine modeled return</text>
-</svg><figcaption>88 event and portfolio pairs (2002 to 2025), plotting nami’s deterministic engine return against realized return. The shaded band marks ±5 percentage points.</figcaption></figure>
+</svg><figcaption>88 event and portfolio pairs from 2002 to 2025. Each dot compares nami’s engine return with the realized portfolio return. The shaded band is ±5 percentage points.</figcaption></figure>
     </div>
     <ul class="tags" aria-label="Methods and tools">
       <li>Rust (Axum, nalgebra)</li><li>standardized ridge regression</li><li>28-factor universe</li><li>Vertex AI grounded search</li><li>React and TypeScript</li><li>Google Cloud Run</li>
@@ -317,7 +317,7 @@
   <div class="project-text">
     <h2 id="lstm-var-heading">LSTM VaR</h2>
     <p class="when">Solo coursework, Georgia Tech, 2024</p>
-    <p>One-day 95% Value at Risk sets a daily loss threshold that a portfolio should breach about once every 20 trading days. Using 435 US stocks over 3,771 trading days (2009 to 2024), this study compares three estimators across seven portfolios: 1,008-day historical simulation, 252-day parametric Monte Carlo, and a two-layer LSTM forecasting conditional mean return and volatility.</p>
+    <p>One-day 95% Value at Risk is a daily loss threshold a portfolio should cross about once every 20 trading days. Across 435 US stocks over 3,771 trading days (2009 to 2024), this project compares 1,008-day historical simulation, 252-day Monte Carlo, and a two-layer LSTM across seven portfolios.</p>
     
     
     <div class="links">
@@ -332,7 +332,7 @@
       <div class="kpi"><dt>US equity names</dt><dd>435</dd></div>
       
     </dl>
-    <p class="finding">Over the 24 trading days from 18 February to 20 March 2020, all three estimators broke. On the market-cap portfolio, losses breached the historical and Monte Carlo limits on 13 days, and the LSTM limit on 6 (about 1 expected). The LSTM adapted overnight after the first sharp drop, though breach counts ranged from 4 to 11 across the seven portfolios and wider limits carry a capital cost left unmeasured here.</p>
+    <p class="finding">Between 18 February and 20 March 2020 (24 trading days), all three models missed badly. On the market-cap portfolio, losses passed the historical and Monte Carlo limits on 13 days and the LSTM limit on 6, compared with about 1 expected. The LSTM widened its limit overnight after the first big drop, though its breach count ranged from 4 to 11 across the seven portfolios, and holding capital against a wider limit has a cost I did not measure.</p>
     <div class="chart-frame">
       <figure class="chart chart-var-methods"><svg class="at-m" viewBox="0 0 660 308" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
 <rect class="mark" x="48" y="7" width="9" height="9" rx="1.5"></rect>
@@ -584,7 +584,7 @@
 <text class="t strong small accent-text" x="46" y="498">6 of 24 days breached</text>
 <text class="t quiet small" x="46" y="662">18 Feb</text>
 <text class="t quiet small" x="344" y="662" text-anchor="end">20 Mar</text>
-</svg><figcaption>Daily log returns across the same 24 crisis days against each model’s one-day 95% VaR limit. Crimson bars mark breaches.</figcaption></figure>
+</svg><figcaption>Daily log returns on the same 24 days against each method’s one-day 95% VaR limit. Red bars went past the limit.</figcaption></figure>
     </div>
     <ul class="tags" aria-label="Methods and tools">
       <li>PyTorch</li><li>two-layer LSTM</li><li>Monte Carlo simulation</li><li>PCA portfolios</li><li>rolling VaR and ES backtests</li>
@@ -595,7 +595,7 @@
   <div class="project-text">
     <h2 id="hedonic-forecast-heading">Hedonic Forecast</h2>
     <p class="when">Team of four, Georgia Tech, 2025</p>
-    <p>Japan’s official home price index lags by roughly three months and stops at broad regional aggregates. Our team converted 485,093 MLIT transaction records into next-quarter price forecasts across Tokyo’s 23 wards and Sendai, paired with a Streamlit dashboard and SHAP feature attributions.</p>
+    <p>Japan’s official home price index comes out about three months late and covers only broad regions. Our team used 485,093 MLIT sale records to forecast next-quarter prices for Tokyo’s 23 wards and Sendai, with a Streamlit dashboard and SHAP feature breakdowns.</p>
     
     
     <div class="links">
@@ -610,7 +610,7 @@
       <div class="kpi"><dt>Cut vs linear (250 m)</dt><dd>−73%</dd></div>
       
     </dl>
-    <p class="finding">Spatial scale flipped the winning model. For whole wards, plain linear regression held the lowest average error (¥18,595/m²). At 250 m grid squares, local nonlinearity broke linear regression: random forest cut average error from ¥83,896 to ¥22,620/m² (73% lower), with LightGBM close behind. The LSTM won at neither scale.</p>
+    <p class="finding">The winning model depended on the map scale. For whole wards, linear regression had the lowest average error at ¥18,595/m². At 250 m grid squares, linear regression rose to ¥83,896/m², while random forest reached ¥22,620/m² (73% lower) and LightGBM ¥27,702/m². The LSTM trailed at both scales (¥41,101 and ¥103,143/m²).</p>
     <div class="chart-frame">
       <figure class="chart chart-housing"><svg class="at-m" viewBox="0 0 660 382" role="img" aria-label="Average error of four models on 2022 to 2025 property prices in Tokyo’s 23 wards and Sendai, in yen per square metre on a shared scale. By whole ward: linear regression ¥18,595, LSTM ¥41,101, random forest ¥44,302, LightGBM ¥48,039. By 250 metre grid square: random forest ¥22,620, LightGBM ¥27,702, linear regression ¥83,896, LSTM ¥103,143.">
 <text class="t quiet small" x="0" y="14">MAE per m²</text>
@@ -689,7 +689,7 @@
 <path class="mark" d="M114 326H272.1q3 0 3 3V339q0 3 -3 3H114Z"><title>250 m grid squares, LSTM: ¥103,143/m²</title></path>
 <text class="t quiet small" x="282.1" y="339">¥103,143</text>
 <line class="axis" x1="114" y1="232" x2="114" y2="346"/>
-</svg><figcaption>Mean absolute error per square metre on 2022 to 2025 prices, plotted on one shared horizontal scale. Shorter bars are better.</figcaption></figure>
+</svg><figcaption>Mean absolute error per square metre on 2022 to 2025 sales, on one shared scale. Shorter bars mean lower error.</figcaption></figure>
     </div>
     <ul class="tags" aria-label="Methods and tools">
       <li>scikit-learn</li><li>LightGBM</li><li>PyTorch</li><li>SHAP explanations</li><li>Streamlit</li>
@@ -700,7 +700,7 @@
   <div class="project-text">
     <h2 id="vlm-vanguard-heading">VLM Vanguard</h2>
     <p class="when">Team project, Georgia Tech, 2025</p>
-    <p>Our team fine-tuned three sizes of SmolVLM-Instruct (256M, 500M, and 2B) to read charts and answer quantitative questions. Training LoRA and QLoRA adapters on 784 examples from the public ChartLlama subset, we benchmarked how far lightweight tuning could lift small models on 2,500 ChartQA test questions.</p>
+    <p>Our team fine-tuned three sizes of SmolVLM-Instruct (256M, 500M, and 2B) to read charts and answer numerical questions. We trained LoRA and QLoRA adapters on 784 examples from the public ChartLlama subset and tested them on 2,500 ChartQA questions.</p>
     
     
     <div class="links">
@@ -715,7 +715,7 @@
       <div class="kpi"><dt>Training QA examples</dt><dd>784</dd></div>
       
     </dl>
-    <p class="finding">QLoRA raised scores across all three Instruct sizes (2B from 46.0% to 62.6%, 256M from 19.0% to 44.4%), while full fine-tuning degraded the 500M and 2B models to 20.9% and 24.5%. The catch sits in the denominator: the evaluator scores only parseable outputs, and tuning tripled readable answers on 256M (from 619 to 1,993), so before-and-after figures cover different subsets.</p>
+    <p class="finding">QLoRA raised scores on all three Instruct sizes (2B went from 46.0% to 62.6%, and 256M from 19.0% to 44.4%), while full fine-tuning dropped the 500M and 2B models to 20.9% and 24.5%. One caveat matters: the evaluator scores only outputs it can parse, and tuning increased readable answers on 256M from 619 to 1,993, so before and after cover different subsets of questions.</p>
     <div class="chart-frame">
       <figure class="chart chart-chartqa"><svg class="at-m" viewBox="0 0 660 270" role="img" aria-label="Average ChartQA score before and after QLoRA fine-tuning across three SmolVLM sizes, counting only answers the scorer could read out of 2,500 questions. SmolVLM-256M rose from 19.0% (619 readable) to 44.4% (1,993 readable); SmolVLM-500M rose from 41.4% (1,052) to 50.0% (1,507); SmolVLM-2B rose from 46.0% (1,030) to 62.6% (1,794).">
 <rect class="mark" x="0" y="6" width="10" height="10" rx="1.5"></rect>
@@ -791,7 +791,7 @@
 <path class="mark best" d="M54 237H262q3 0 3 3V247q0 3 -3 3H54Z"><title>SmolVLM-2B after QLoRA: 62.6% (1,794 readable)</title></path>
 <text class="t strong small accent-text" x="271" y="248">62.6%</text>
 <text class="t quiet small" x="54" y="264">Readable: 1,030 to 1,794 of 2,500</text>
-</svg><figcaption>Average of exact-match and relaxed numerical accuracy on 2,500 ChartQA questions, shown beside the count of answers the scorer could parse.</figcaption></figure>
+</svg><figcaption>Average of exact-match and relaxed numerical accuracy on 2,500 ChartQA questions, with the count of readable answers on the right.</figcaption></figure>
     </div>
     <ul class="tags" aria-label="Methods and tools">
       <li>Hugging Face Transformers</li><li>PEFT and TRL</li><li>LoRA and QLoRA</li><li>ChartQA evaluation</li>

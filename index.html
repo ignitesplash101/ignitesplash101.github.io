@@ -39,11 +39,11 @@
 <div class="wrap intro intro-home">
   <div class="hero-copy">
     <h1>AI and quantitative systems for financial risk.</h1>
-    <p class="lead">I’m Ryan Seet, in Tokyo. I build risk and forecasting tools where language models handle scenario research, deterministic engines run the portfolio math, and every estimate carries explicit uncertainty bounds and historical tests.</p>
+    <p class="lead">I’m Ryan Seet, in Tokyo. I build financial risk and forecasting tools, combining language models for scenario research with separate code for the portfolio math and backtests.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="https://nami-wy4mdlp7hq-an.a.run.app">Try nami live</a>
       <a class="btn" href="/projects/">Explore all four projects</a>
-      <a class="text-link" href="/about/">About my work</a>
+      <a class="text-link" href="/about/">About</a>
     </div>
   </div>
   <div class="hero-figure">
@@ -328,7 +328,7 @@
 <text class="t quiet small" x="139.7" y="288" text-anchor="middle">18 Feb</text>
 <text class="t quiet small" x="250.3" y="288" text-anchor="middle">20 Mar</text>
 <text class="t quiet small" x="344" y="288" text-anchor="end">17 Apr</text>
-</svg><figcaption>Early 2020 seen through a standard 95% historical VaR model. Expected breaches: roughly 1 trading day in 20. Actual breaches in these 24 crisis days: 13 (crimson). <a href="/projects/#lstm-var">Compare three estimators</a>.</figcaption></figure>
+</svg><figcaption>Daily log returns for a US stock portfolio in early 2020 against a standard 95% historical VaR limit. A 95% limit should be crossed on about 1 day in 20; across these 24 days it broke 13 times, marked in red. <a href="/projects/#lstm-var">Compare three models</a>.</figcaption></figure>
   </div>
 </div>
 </div>
@@ -336,18 +336,18 @@
 
 <section class="wrap flagship" aria-labelledby="flagship-heading">
   <div class="section-head">
-    <h2 id="flagship-heading">Flagship system</h2>
-    <a class="section-link" href="/projects/#nami">Full case study</a>
+    <h2 id="flagship-heading">Main project</h2>
+    <a class="section-link" href="/projects/#nami">Full details</a>
   </div>
   <div class="flagship-grid">
     <div class="flagship-text">
       <h3><a href="/projects/#nami">nami</a></h3>
-      <p class="when">Flagship system, live demo</p>
-      <p>Describe a market shock in plain English or Japanese, such as a prolonged tariff war or a yen carry unwind, and nami turns it into portfolio P&amp;L, factor attribution, and uncertainty bounds. A language model selects historical analogs from 31 crises, retrieves cited news, and proposes factor moves inside empirical bounds. A separate Rust engine estimates betas across 28 factors and calculates every return deterministically.</p>
+      <p class="when">Main project, live demo</p>
+      <p>Type a market shock in English or Japanese, like a long tariff war or a yen carry unwind, and nami estimates the portfolio impact and factor breakdown. A language model picks analogs from 31 past crises, pulls cited news, and suggests factor moves within historical ranges. A Rust factor engine runs ridge regressions across 28 factors to calculate the portfolio return and uncertainty range.</p>
       <ol class="pipeline">
-        <li><strong>Grounded research.</strong> Selects 2 to 5 analogs from 31 market crises and grounds the scenario in cited news.</li>
-        <li><strong>Empirical envelope.</strong> Pulls realized analog moves to bound and audit every proposed factor shock.</li>
-        <li><strong>Deterministic Rust math.</strong> Estimates standardized ridge betas across 28 factors and prices the book with uncertainty bounds.</li>
+        <li><strong>Analog search.</strong> Picks 2 to 5 analogs from 31 past crises and checks recent news with citations.</li>
+        <li><strong>Historical ranges.</strong> Pulls realized factor moves from those analogs to bound the proposed shocks.</li>
+        <li><strong>Factor engine.</strong> Estimates 28-factor ridge betas in Rust and computes portfolio P&amp;L and attribution.</li>
         
       </ol>
       <div class="links">
@@ -603,7 +603,7 @@
 <text class="t quiet small halo" x="242.8" y="62.1" text-anchor="end">+80.3% vs +114.1%</text>
 <text class="t quiet small halo" x="207.4" y="186.3">Exact match</text>
 <text class="t strong small" x="338" y="335" text-anchor="end">Engine modeled return</text>
-</svg><figcaption>88 event and portfolio pairs (2002 to 2025), plotting nami’s deterministic engine return against realized return. The shaded band marks ±5 percentage points.</figcaption></figure>
+</svg><figcaption>88 event and portfolio pairs from 2002 to 2025. Each dot compares nami’s engine return with the realized portfolio return. The shaded band is ±5 percentage points.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -611,7 +611,7 @@
 
 <section class="wrap" aria-labelledby="research-heading">
   <div class="section-head">
-    <h2 id="research-heading">Selected research</h2>
+    <h2 id="research-heading">Coursework</h2>
     <a class="section-link" href="/projects/">All four projects</a>
   </div>
   <ul class="rows">
@@ -621,7 +621,7 @@
         <a class="row-title" href="/projects/#lstm-var">LSTM VaR</a>
         <p class="row-metric">6 vs 13 breaches in 24 crisis days</p>
       </div>
-      <p class="row-desc">Benchmarking historical simulation, Monte Carlo, and an LSTM volatility model on 95% daily Value at Risk during the 2020 crash.</p>
+      <p class="row-desc">Comparing historical simulation, Monte Carlo, and an LSTM on daily 95% Value at Risk in the 2020 crash.</p>
       <p class="when">Solo coursework, Georgia Tech, 2024</p>
     </li>
     <li>
@@ -637,7 +637,7 @@
         <a class="row-title" href="/projects/#vlm-vanguard">VLM Vanguard</a>
         <p class="row-metric">46.0% to 62.6% on ChartQA (2B QLoRA)</p>
       </div>
-      <p class="row-desc">Parameter-efficient QLoRA fine-tuning of small SmolVLM models for numerical chart question answering.</p>
+      <p class="row-desc">Fine-tuning small SmolVLM models with QLoRA to answer questions about charts.</p>
       <p class="when">Team project, Georgia Tech, 2025</p>
     </li>
     
