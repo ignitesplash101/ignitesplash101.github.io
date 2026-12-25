@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects | Ryan Seet</title>
-  <meta name="description" content="Four projects by Ryan Seet: portfolio stress testing, value at risk, housing price forecasts and chart-reading vision-language models, each with its main result.">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffca2b">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3a2f0a">
+  <meta name="description" content="Four projects by Ryan Seet: portfolio stress testing (nami), Value at Risk backtesting, housing price forecasting, and chart-reading vision-language models, each with empirical findings and caveats.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
   <link rel="canonical" href="https://ignitesplash101.github.io/projects/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Projects">
-  <meta property="og:description" content="Four projects by Ryan Seet: portfolio stress testing, value at risk, housing price forecasts and chart-reading vision-language models, each with its main result.">
+  <meta property="og:description" content="Four projects by Ryan Seet: portfolio stress testing (nami), Value at Risk backtesting, housing price forecasting, and chart-reading vision-language models, each with empirical findings and caveats.">
   <meta property="og:url" content="https://ignitesplash101.github.io/projects/">
   <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
-  <meta property="og:image:alt" content="A bar chart of daily portfolio losses in early 2020 going far past a risk model’s limit.">
+  <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Ryan Seet" href="/feed.xml">
@@ -22,634 +22,780 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="field">
+  <div class="masthead">
     <header class="wrap top">
       <a class="name" href="/">Ryan Seet</a>
       <nav aria-label="Main">
         <a href="/projects/" aria-current="page">Projects</a>
         
         <a href="/about/">About</a>
-        <a href="https://github.com/ignitesplash101">GitHub</a>
+        <a class="ext" href="https://github.com/ignitesplash101">GitHub<svg class="ext-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </nav>
     </header>
   </div>
   <main id="main">
-    <div class="field"><div class="wrap intro"><h1>Projects</h1><p class="lead">What each one does, what it found, and where it falls short.</p></div></div>
+    <div class="band"><div class="wrap intro"><h1>Projects</h1><p class="lead">Four systems in stress testing, tail risk, housing prices, and chart-reading VLMs. What each builds, what the data shows, and where it breaks.</p>
+<nav class="jump" aria-label="Jump to project">
+  <a href="#nami">nami</a><a href="#lstm-var">LSTM VaR</a><a href="#hedonic-forecast">Hedonic Forecast</a><a href="#vlm-vanguard">VLM Vanguard</a>
+</nav>
+</div></div>
     <div class="body">
-<section class="wrap project" id="nami" aria-labelledby="nami-heading">
+<section class="wrap project project-flagship" id="nami" aria-labelledby="nami-heading">
   <div class="project-text">
     <h2 id="nami-heading">nami</h2>
-    <p class="when">Main project, live demo</p>
-    <p>Describe a market shock in plain words, such as a long trade war, and nami works out what it could do to a stock portfolio. A language model researches the scenario and proposes how far each market factor moves. It never calculates the returns: a separate, repeatable engine does that, and shows the evidence and the uncertainty beside the result.</p>
+    <p class="when">Flagship system, live demo</p>
+    <p>Describe a market shock in plain English or Japanese, such as a prolonged tariff war or a yen carry unwind, and nami turns it into portfolio P&amp;L, factor attribution, and uncertainty bounds. A language model selects historical analogs from 31 crises, retrieves cited news, and proposes factor moves inside empirical bounds. A separate Rust engine estimates betas across 28 factors and calculates every return deterministically.</p>
+    <ol class="pipeline">
+      <li><strong>Grounded research.</strong> Selects 2 to 5 analogs from 31 market crises and grounds the scenario in cited news.</li>
+      <li><strong>Empirical envelope.</strong> Pulls realized analog moves to bound and audit every proposed factor shock.</li>
+      <li><strong>Deterministic Rust math.</strong> Estimates standardized ridge betas across 28 factors and prices the book with uncertainty bounds.</li>
+      
+    </ol>
     
-    <p class="links"><a href="https://nami-wy4mdlp7hq-an.a.run.app">Try the live demo</a> <a href="https://github.com/ignitesplash101/nami/blob/main/docs/methodology.md">Methodology</a> <a href="https://github.com/ignitesplash101/nami">Code</a></p>
+    <div class="links">
+      <a class="btn btn-primary" href="https://nami-wy4mdlp7hq-an.a.run.app">Try live demo</a><a class="btn btn-subtle" href="https://github.com/ignitesplash101/nami/blob/main/docs/methodology.md">Methodology</a><a class="btn btn-subtle" href="https://github.com/ignitesplash101/nami/blob/main/docs/engine-replay-validation.md">Replay study</a><a class="btn btn-subtle" href="https://github.com/ignitesplash101/nami">Code</a>
+    </div>
   </div>
   <div class="project-result">
-    <p class="finding">Given what markets really did in past events, the engine’s portfolio returns were 2.9 percentage points off on average, across 88 event and portfolio pairs. That tests the engine, not the language model’s scenarios.</p>
-    <figure class="chart chart-replay"><svg class="at-m" viewBox="0 0 660 440" role="img" aria-label="Scatter chart of 88 past event and portfolio pairs: the return nami’s engine worked out against the real return. Most sit close to the line where the two are equal. The largest misses are the 2020 rebound, where the engine was up to 34 points too low.">
-<line class="grid" x1="60" y1="396" x2="652" y2="396"/>
-<line class="grid" x1="60" y1="10" x2="60" y2="396"/>
-<text class="t quiet" x="52" y="400.5" text-anchor="end">−50%</text>
-<text class="t quiet" x="60" y="414">−50%</text>
-<line class="axis" x1="60" y1="285.7" x2="652" y2="285.7"/>
-<line class="axis" x1="229.1" y1="10" x2="229.1" y2="396"/>
-<text class="t quiet" x="52" y="290.2" text-anchor="end">0%</text>
-<text class="t quiet" x="229.1" y="414" text-anchor="middle">0%</text>
-<line class="grid" x1="60" y1="175.4" x2="652" y2="175.4"/>
-<line class="grid" x1="398.3" y1="10" x2="398.3" y2="396"/>
-<text class="t quiet" x="52" y="179.9" text-anchor="end">+50%</text>
-<text class="t quiet" x="398.3" y="414" text-anchor="middle">+50%</text>
-<line class="grid" x1="60" y1="65.1" x2="652" y2="65.1"/>
-<line class="grid" x1="567.4" y1="10" x2="567.4" y2="396"/>
-<text class="t quiet" x="52" y="69.6" text-anchor="end">+100%</text>
-<text class="t quiet" x="567.4" y="414" text-anchor="middle">+100%</text>
-<line class="reference" x1="60" y1="396" x2="652" y2="10"/>
-<circle class="point" cx="229" cy="284.6" r="4.5"><title>bnp-paribas-credit-2007, defensive mix: engine −0.1%, real +0.5%</title></circle>
-<circle class="point" cx="188.8" cy="318.2" r="4.5"><title>lehman-gfc-2008, defensive mix: engine −11.9%, real −14.7%</title></circle>
-<circle class="point" cx="285.6" cy="244.7" r="4.5"><title>gfc-trough-recovery-2009, defensive mix: engine +16.7%, real +18.6%</title></circle>
-<circle class="point" cx="211.3" cy="290.7" r="4.5"><title>euro-crisis-2010, defensive mix: engine −5.3%, real −2.2%</title></circle>
-<circle class="point" cx="209.3" cy="293.8" r="4.5"><title>us-downgrade-2011, defensive mix: engine −5.9%, real −3.7%</title></circle>
-<circle class="point" cx="235.1" cy="258" r="4.5"><title>taper-tantrum-2013, us tech growth: engine +1.8%, real +12.6%</title></circle>
-<circle class="point" cx="221.6" cy="289.7" r="4.5"><title>taper-tantrum-2013, defensive mix: engine −2.2%, real −1.8%</title></circle>
-<circle class="point" cx="244.3" cy="269.2" r="4.5"><title>oil-crash-2014, msci world: engine +4.5%, real +7.5%</title></circle>
-<circle class="point" cx="246.6" cy="269.2" r="4.5"><title>oil-crash-2014, us tech growth: engine +5.2%, real +7.5%</title></circle>
-<circle class="point" cx="259.7" cy="253.2" r="4.5"><title>oil-crash-2014, defensive mix: engine +9.0%, real +14.8%</title></circle>
-<circle class="point" cx="205.3" cy="296.4" r="4.5"><title>china-deval-2015, msci world: engine −7.0%, real −4.8%</title></circle>
-<circle class="point" cx="207.1" cy="293" r="4.5"><title>china-deval-2015, us tech growth: engine −6.5%, real −3.3%</title></circle>
-<circle class="point" cx="206.4" cy="297.7" r="4.5"><title>china-deval-2015, defensive mix: engine −6.7%, real −5.4%</title></circle>
-<circle class="point" cx="195.5" cy="318.6" r="4.5"><title>china-deval-2015, japan equity: engine −9.9%, real −14.9%</title></circle>
-<circle class="point" cx="242.4" cy="274" r="4.5"><title>brexit-2016, msci world: engine +3.9%, real +5.3%</title></circle>
-<circle class="point" cx="246" cy="271.2" r="4.5"><title>brexit-2016, us tech growth: engine +5.0%, real +6.6%</title></circle>
-<circle class="point" cx="241.1" cy="274.2" r="4.5"><title>brexit-2016, defensive mix: engine +3.5%, real +5.2%</title></circle>
-<circle class="point" cx="228.6" cy="285.1" r="4.5"><title>brexit-2016, japan equity: engine −0.2%, real +0.3%</title></circle>
-<circle class="point" cx="163.3" cy="325.9" r="4.5"><title>q4-trade-war-2018, msci world: engine −19.5%, real −18.2%</title></circle>
-<circle class="point" cx="152.1" cy="335.6" r="4.5"><title>q4-trade-war-2018, us tech growth: engine −22.8%, real −22.6%</title></circle>
-<circle class="point" cx="203.3" cy="284.3" r="4.5"><title>q4-trade-war-2018, defensive mix: engine −7.6%, real +0.7%</title></circle>
-<circle class="point" cx="180" cy="326.6" r="4.5"><title>q4-trade-war-2018, japan equity: engine −14.5%, real −18.5%</title></circle>
-<circle class="point" cx="117.1" cy="350.8" r="4.5"><title>covid-crash-2020, msci world: engine −33.1%, real −29.5%</title></circle>
-<circle class="point" cx="111.4" cy="351.6" r="4.5"><title>covid-crash-2020, us tech growth: engine −34.8%, real −29.9%</title></circle>
-<circle class="point" cx="154.7" cy="329.9" r="4.5"><title>covid-crash-2020, defensive mix: engine −22.0%, real −20.1%</title></circle>
-<circle class="point" cx="141.4" cy="346.5" r="4.5"><title>covid-crash-2020, japan equity: engine −25.9%, real −27.6%</title></circle>
-<circle class="point" cx="463.6" cy="81" r="4.5"><title>covid-liquidity-2020, msci world: engine +69.3%, real +92.8%</title></circle>
-<circle class="point" cx="500.7" cy="34.1" r="4.5"><title>covid-liquidity-2020, us tech growth: engine +80.3%, real +114.1%</title></circle>
-<circle class="point" cx="344.4" cy="211.4" r="4.5"><title>covid-liquidity-2020, defensive mix: engine +34.1%, real +33.7%</title></circle>
-<circle class="point" cx="372.9" cy="184.2" r="4.5"><title>covid-liquidity-2020, japan equity: engine +42.5%, real +46.0%</title></circle>
-<circle class="point" cx="125.4" cy="341.5" r="4.5"><title>inflation-ukraine-2022, msci world: engine −30.7%, real −25.3%</title></circle>
-<circle class="point" cx="96.9" cy="361.3" r="4.5"><title>inflation-ukraine-2022, us tech growth: engine −39.1%, real −34.3%</title></circle>
-<circle class="point" cx="205.7" cy="284.8" r="4.5"><title>inflation-ukraine-2022, defensive mix: engine −6.9%, real +0.4%</title></circle>
-<circle class="point" cx="183.3" cy="332.6" r="4.5"><title>inflation-ukraine-2022, japan equity: engine −13.6%, real −21.3%</title></circle>
-<circle class="point" cx="207.1" cy="301.6" r="4.5"><title>uk-gilt-crisis-2022, msci world: engine −6.5%, real −7.2%</title></circle>
-<circle class="point" cx="201.9" cy="306.4" r="4.5"><title>uk-gilt-crisis-2022, us tech growth: engine −8.1%, real −9.4%</title></circle>
-<circle class="point" cx="222.2" cy="289.2" r="4.5"><title>uk-gilt-crisis-2022, defensive mix: engine −2.0%, real −1.6%</title></circle>
-<circle class="point" cx="213.4" cy="295" r="4.5"><title>uk-gilt-crisis-2022, japan equity: engine −4.7%, real −4.2%</title></circle>
-<circle class="point" cx="219.1" cy="291.4" r="4.5"><title>svb-banking-2023, msci world: engine −3.0%, real −2.6%</title></circle>
-<circle class="point" cx="219" cy="291.5" r="4.5"><title>svb-banking-2023, us tech growth: engine −3.0%, real −2.6%</title></circle>
-<circle class="point" cx="230.4" cy="285.5" r="4.5"><title>svb-banking-2023, defensive mix: engine +0.4%, real +0.1%</title></circle>
-<circle class="point" cx="215" cy="290.8" r="4.5"><title>svb-banking-2023, japan equity: engine −4.2%, real −2.3%</title></circle>
-<circle class="point" cx="200.3" cy="302.2" r="4.5"><title>yen-carry-unwind-2024, msci world: engine −8.5%, real −7.5%</title></circle>
-<circle class="point" cx="193.2" cy="306.9" r="4.5"><title>yen-carry-unwind-2024, us tech growth: engine −10.6%, real −9.6%</title></circle>
-<circle class="point" cx="227.2" cy="286.7" r="4.5"><title>yen-carry-unwind-2024, defensive mix: engine −0.6%, real −0.4%</title></circle>
-<circle class="point" cx="191.2" cy="328.4" r="4.5"><title>yen-carry-unwind-2024, japan equity: engine −11.2%, real −19.3%</title></circle>
-<circle class="point" cx="186.9" cy="311.8" r="4.5"><title>us-tariffs-2025, msci world: engine −12.5%, real −11.8%</title></circle>
-<circle class="point" cx="182" cy="314.4" r="4.5"><title>us-tariffs-2025, us tech growth: engine −13.9%, real −13.0%</title></circle>
-<circle class="point" cx="206.2" cy="299.4" r="4.5"><title>us-tariffs-2025, defensive mix: engine −6.8%, real −6.2%</title></circle>
-<circle class="point" cx="197.6" cy="304.4" r="4.5"><title>us-tariffs-2025, japan equity: engine −9.3%, real −8.5%</title></circle>
-<circle class="point" cx="164.8" cy="337.7" r="4.5"><title>corporate-scandals-2002, defensive mix: engine −19.0%, real −23.6%</title></circle>
-<circle class="point" cx="217.7" cy="295.9" r="4.5"><title>shanghai-correction-2007, defensive mix: engine −3.4%, real −4.6%</title></circle>
-<circle class="point" cx="225.1" cy="288.5" r="4.5"><title>japan-earthquake-2011, defensive mix: engine −1.2%, real −1.3%</title></circle>
-<circle class="point" cx="237.1" cy="278.1" r="4.5"><title>swiss-franc-unpeg-2015, msci world: engine +2.4%, real +3.5%</title></circle>
-<circle class="point" cx="237.9" cy="276.1" r="4.5"><title>swiss-franc-unpeg-2015, us tech growth: engine +2.6%, real +4.3%</title></circle>
-<circle class="point" cx="235.5" cy="281.3" r="4.5"><title>swiss-franc-unpeg-2015, defensive mix: engine +1.9%, real +2.0%</title></circle>
-<circle class="point" cx="194" cy="303.7" r="4.5"><title>volmageddon-2018, msci world: engine −10.4%, real −8.1%</title></circle>
-<circle class="point" cx="191.6" cy="302.9" r="4.5"><title>volmageddon-2018, us tech growth: engine −11.1%, real −7.8%</title></circle>
-<circle class="point" cx="204.4" cy="307.1" r="4.5"><title>volmageddon-2018, defensive mix: engine −7.3%, real −9.7%</title></circle>
-<circle class="point" cx="211.2" cy="299" r="4.5"><title>volmageddon-2018, japan equity: engine −5.3%, real −6.0%</title></circle>
-<circle class="point" cx="217.9" cy="296.5" r="4.5"><title>trade-war-reescalation-2019, msci world: engine −3.3%, real −4.9%</title></circle>
-<circle class="point" cx="214" cy="300.5" r="4.5"><title>trade-war-reescalation-2019, us tech growth: engine −4.5%, real −6.7%</title></circle>
-<circle class="point" cx="244.2" cy="278.4" r="4.5"><title>trade-war-reescalation-2019, defensive mix: engine +4.5%, real +3.3%</title></circle>
-<circle class="point" cx="211.9" cy="284.7" r="4.5"><title>trade-war-reescalation-2019, japan equity: engine −5.1%, real +0.5%</title></circle>
-<circle class="point" cx="243.5" cy="272.3" r="4.5"><title>vaccine-rotation-2020, msci world: engine +4.2%, real +6.1%</title></circle>
-<circle class="point" cx="240.3" cy="276.5" r="4.5"><title>vaccine-rotation-2020, us tech growth: engine +3.3%, real +4.2%</title></circle>
-<circle class="point" cx="231.7" cy="274" r="4.5"><title>vaccine-rotation-2020, defensive mix: engine +0.8%, real +5.3%</title></circle>
-<circle class="point" cx="266.9" cy="255.6" r="4.5"><title>vaccine-rotation-2020, japan equity: engine +11.2%, real +13.7%</title></circle>
-<circle class="point" cx="201.4" cy="302.1" r="4.5"><title>rates-tantrum-2021, msci world: engine −8.2%, real −7.4%</title></circle>
-<circle class="point" cx="188.4" cy="310.9" r="4.5"><title>rates-tantrum-2021, us tech growth: engine −12.0%, real −11.4%</title></circle>
-<circle class="point" cx="221.2" cy="293.8" r="4.5"><title>rates-tantrum-2021, defensive mix: engine −2.3%, real −3.7%</title></circle>
-<circle class="point" cx="201.9" cy="291.2" r="4.5"><title>rates-tantrum-2021, japan equity: engine −8.1%, real −2.5%</title></circle>
-<circle class="point" cx="214.4" cy="296.3" r="4.5"><title>evergrande-2021, msci world: engine −4.3%, real −4.8%</title></circle>
-<circle class="point" cx="212.7" cy="299.7" r="4.5"><title>evergrande-2021, us tech growth: engine −4.8%, real −6.3%</title></circle>
-<circle class="point" cx="215" cy="295" r="4.5"><title>evergrande-2021, defensive mix: engine −4.2%, real −4.2%</title></circle>
-<circle class="point" cx="210" cy="299.2" r="4.5"><title>evergrande-2021, japan equity: engine −5.7%, real −6.1%</title></circle>
-<circle class="point" cx="196.3" cy="303.8" r="4.5"><title>higher-for-longer-2023, msci world: engine −9.7%, real −8.2%</title></circle>
-<circle class="point" cx="193.6" cy="307.3" r="4.5"><title>higher-for-longer-2023, us tech growth: engine −10.5%, real −9.8%</title></circle>
-<circle class="point" cx="210.2" cy="287.2" r="4.5"><title>higher-for-longer-2023, defensive mix: engine −5.6%, real −0.7%</title></circle>
-<circle class="point" cx="189.1" cy="302.6" r="4.5"><title>higher-for-longer-2023, japan equity: engine −11.8%, real −7.7%</title></circle>
-<circle class="point" cx="290.2" cy="247.4" r="4.5"><title>fed-pivot-rally-2023, msci world: engine +18.0%, real +17.4%</title></circle>
-<circle class="point" cx="299.8" cy="240.5" r="4.5"><title>fed-pivot-rally-2023, us tech growth: engine +20.9%, real +20.5%</title></circle>
-<circle class="point" cx="256.2" cy="272.9" r="4.5"><title>fed-pivot-rally-2023, defensive mix: engine +8.0%, real +5.8%</title></circle>
-<circle class="point" cx="268.6" cy="256.1" r="4.5"><title>fed-pivot-rally-2023, japan equity: engine +11.7%, real +13.4%</title></circle>
-<circle class="point" cx="220.5" cy="290.3" r="4.5"><title>ai-capex-shock-2025, msci world: engine −2.5%, real −2.1%</title></circle>
-<circle class="point" cx="215" cy="296.1" r="4.5"><title>ai-capex-shock-2025, us tech growth: engine −4.2%, real −4.7%</title></circle>
-<circle class="point" cx="235.4" cy="276" r="4.5"><title>ai-capex-shock-2025, defensive mix: engine +1.9%, real +4.4%</title></circle>
-<circle class="point" cx="224.5" cy="284.5" r="4.5"><title>ai-capex-shock-2025, japan equity: engine −1.4%, real +0.5%</title></circle>
-<text class="t halo" x="488.7" y="33.1" text-anchor="end">Biggest miss: the</text>
-<text class="t halo" x="488.7" y="50.1" text-anchor="end">2020 rebound</text>
-<text class="t quiet halo" x="357.7" y="241.6">On the line, the</text>
-<text class="t quiet halo" x="357.7" y="258.6">engine is exact</text>
-<text class="t strong" x="68" y="24">Real return</text>
-<text class="t strong" x="652" y="436" text-anchor="end">Return the engine worked out</text>
+    <dl class="kpis" aria-label="nami key results">
+      <div class="kpi"><dt>Replay MAE</dt><dd>2.86 pp</dd></div>
+      <div class="kpi"><dt>Median error</dt><dd>1.61 pp</dd></div>
+      <div class="kpi"><dt>Pearson r</dt><dd>0.98</dd></div>
+      <div class="kpi"><dt>Sign accuracy (82/88)</dt><dd>93.2%</dd></div>
+      
+    </dl>
+    <p class="finding">Fed realized factor moves across 88 event and portfolio pairs from 2002 to 2025, the factor engine reproduces actual returns within 2.86 percentage points on average (median 1.61 points, r = 0.98). That validates the deterministic engine alone; in backdated tests, the language model’s own shock magnitudes remain much noisier than realized crisis moves.</p>
+    <div class="chart-frame">
+      <figure class="chart chart-replay"><svg class="at-m" viewBox="0 0 660 420" role="img" aria-label="Scatter chart of 88 historical event and portfolio pairs from 2002 to 2025: nami’s deterministic engine return against realized portfolio return. Mean absolute error is 2.86 percentage points, median error 1.61 points, sign accuracy 93.2%, and Pearson correlation 0.98. The largest misses are the 2020 liquidity rebound, where the engine underestimated US Tech by 33.8 points.">
+<text class="t strong small" x="58" y="16">Realized return</text>
+<text class="t quiet small" x="644" y="16" text-anchor="end">n = 88 pairs  |  MAE 2.86 pp  |  r = 0.98</text>
+<polygon class="band" points="58,364.2 627,36 644,36 644,45.8 75,374 58,374"/>
+<line class="grid" x1="58" y1="358.3" x2="644" y2="358.3"/>
+<line class="grid" x1="85.3" y1="36" x2="85.3" y2="374"/>
+<text class="t quiet small" x="50" y="362.3" text-anchor="end">−40%</text>
+<text class="t quiet small" x="85.3" y="391" text-anchor="middle">−40%</text>
+<line class="axis" x1="58" y1="279.7" x2="644" y2="279.7"/>
+<line class="axis" x1="221.5" y1="36" x2="221.5" y2="374"/>
+<text class="t quiet small" x="50" y="283.7" text-anchor="end">0%</text>
+<text class="t quiet small" x="221.5" y="391" text-anchor="middle">0%</text>
+<line class="grid" x1="58" y1="201.1" x2="644" y2="201.1"/>
+<line class="grid" x1="357.8" y1="36" x2="357.8" y2="374"/>
+<text class="t quiet small" x="50" y="205.1" text-anchor="end">+40%</text>
+<text class="t quiet small" x="357.8" y="391" text-anchor="middle">+40%</text>
+<line class="grid" x1="58" y1="122.5" x2="644" y2="122.5"/>
+<line class="grid" x1="494.1" y1="36" x2="494.1" y2="374"/>
+<text class="t quiet small" x="50" y="126.5" text-anchor="end">+80%</text>
+<text class="t quiet small" x="494.1" y="391" text-anchor="middle">+80%</text>
+<line class="grid" x1="58" y1="43.9" x2="644" y2="43.9"/>
+<line class="grid" x1="630.4" y1="36" x2="630.4" y2="374"/>
+<text class="t quiet small" x="50" y="47.9" text-anchor="end">+120%</text>
+<text class="t quiet small" x="630.4" y="391" text-anchor="middle">+120%</text>
+<line class="reference" x1="58" y1="374" x2="644" y2="36"/>
+<circle class="point data" cx="221.4" cy="278.7" r="4.2"><title>bnp-paribas-credit-2007, defensive mix: engine −0.1%, realized +0.5%</title></circle>
+<circle class="point data" cx="180.9" cy="308.6" r="4.2"><title>lehman-gfc-2008, defensive mix: engine −11.9%, realized −14.7%</title></circle>
+<circle class="point data" cx="278.4" cy="243.1" r="4.2"><title>gfc-trough-recovery-2009, defensive mix: engine +16.7%, realized +18.6%</title></circle>
+<circle class="point data" cx="203.6" cy="284.1" r="4.2"><title>euro-crisis-2010, defensive mix: engine −5.3%, realized −2.2%</title></circle>
+<circle class="point data" cx="201.6" cy="286.9" r="4.2"><title>us-downgrade-2011, defensive mix: engine −5.9%, realized −3.7%</title></circle>
+<circle class="point data" cx="227.5" cy="255" r="4.2"><title>taper-tantrum-2013, us tech growth: engine +1.8%, realized +12.6%</title></circle>
+<circle class="point data" cx="213.9" cy="283.2" r="4.2"><title>taper-tantrum-2013, defensive mix: engine −2.2%, realized −1.8%</title></circle>
+<circle class="point data" cx="236.8" cy="265" r="4.2"><title>oil-crash-2014, msci world: engine +4.5%, realized +7.5%</title></circle>
+<circle class="point data" cx="239.1" cy="265" r="4.2"><title>oil-crash-2014, us tech growth: engine +5.2%, realized +7.5%</title></circle>
+<circle class="point data" cx="252.3" cy="250.7" r="4.2"><title>oil-crash-2014, defensive mix: engine +9.0%, realized +14.8%</title></circle>
+<circle class="point data" cx="197.5" cy="289.2" r="4.2"><title>china-deval-2015, msci world: engine −7.0%, realized −4.8%</title></circle>
+<circle class="point data" cx="199.4" cy="286.2" r="4.2"><title>china-deval-2015, us tech growth: engine −6.5%, realized −3.3%</title></circle>
+<circle class="point data" cx="198.6" cy="290.4" r="4.2"><title>china-deval-2015, defensive mix: engine −6.7%, realized −5.4%</title></circle>
+<circle class="point data" cx="187.7" cy="308.9" r="4.2"><title>china-deval-2015, japan equity: engine −9.9%, realized −14.9%</title></circle>
+<circle class="point data" cx="234.9" cy="269.2" r="4.2"><title>brexit-2016, msci world: engine +3.9%, realized +5.3%</title></circle>
+<circle class="point data" cx="238.5" cy="266.7" r="4.2"><title>brexit-2016, us tech growth: engine +5.0%, realized +6.6%</title></circle>
+<circle class="point data" cx="233.6" cy="269.4" r="4.2"><title>brexit-2016, defensive mix: engine +3.5%, realized +5.2%</title></circle>
+<circle class="point data" cx="221" cy="279.1" r="4.2"><title>brexit-2016, japan equity: engine −0.2%, realized +0.3%</title></circle>
+<circle class="point data" cx="155.2" cy="315.4" r="4.2"><title>q4-trade-war-2018, msci world: engine −19.5%, realized −18.2%</title></circle>
+<circle class="point data" cx="144" cy="324.1" r="4.2"><title>q4-trade-war-2018, us tech growth: engine −22.8%, realized −22.6%</title></circle>
+<circle class="point data" cx="195.5" cy="278.4" r="4.2"><title>q4-trade-war-2018, defensive mix: engine −7.6%, realized +0.7%</title></circle>
+<circle class="point data" cx="172.1" cy="316.1" r="4.2"><title>q4-trade-war-2018, japan equity: engine −14.5%, realized −18.5%</title></circle>
+<circle class="point data" cx="108.7" cy="337.6" r="4.2"><title>covid-crash-2020, msci world: engine −33.1%, realized −29.5%</title></circle>
+<circle class="point data" cx="102.9" cy="338.4" r="4.2"><title>covid-crash-2020, us tech growth: engine −34.8%, realized −29.9%</title></circle>
+<circle class="point data" cx="146.6" cy="319.1" r="4.2"><title>covid-crash-2020, defensive mix: engine −22.0%, realized −20.1%</title></circle>
+<circle class="point data" cx="133.2" cy="333.8" r="4.2"><title>covid-crash-2020, japan equity: engine −25.9%, realized −27.6%</title></circle>
+<circle class="point outlier" cx="457.7" cy="97.3" r="4.2"><title>covid-liquidity-2020, msci world: engine +69.3%, realized +92.8%</title></circle>
+<circle class="point outlier" cx="495" cy="55.5" r="4.2"><title>covid-liquidity-2020, us tech growth: engine +80.3%, realized +114.1%</title></circle>
+<circle class="point data" cx="337.6" cy="213.5" r="4.2"><title>covid-liquidity-2020, defensive mix: engine +34.1%, realized +33.7%</title></circle>
+<circle class="point data" cx="366.3" cy="189.2" r="4.2"><title>covid-liquidity-2020, japan equity: engine +42.5%, realized +46.0%</title></circle>
+<circle class="point data" cx="117" cy="329.4" r="4.2"><title>inflation-ukraine-2022, msci world: engine −30.7%, realized −25.3%</title></circle>
+<circle class="point data" cx="88.4" cy="347" r="4.2"><title>inflation-ukraine-2022, us tech growth: engine −39.1%, realized −34.3%</title></circle>
+<circle class="point data" cx="197.9" cy="278.9" r="4.2"><title>inflation-ukraine-2022, defensive mix: engine −6.9%, realized +0.4%</title></circle>
+<circle class="point data" cx="175.3" cy="321.5" r="4.2"><title>inflation-ukraine-2022, japan equity: engine −13.6%, realized −21.3%</title></circle>
+<circle class="point data" cx="199.4" cy="293.8" r="4.2"><title>uk-gilt-crisis-2022, msci world: engine −6.5%, realized −7.2%</title></circle>
+<circle class="point data" cx="194.1" cy="298.1" r="4.2"><title>uk-gilt-crisis-2022, us tech growth: engine −8.1%, realized −9.4%</title></circle>
+<circle class="point data" cx="214.6" cy="282.8" r="4.2"><title>uk-gilt-crisis-2022, defensive mix: engine −2.0%, realized −1.6%</title></circle>
+<circle class="point data" cx="205.7" cy="288" r="4.2"><title>uk-gilt-crisis-2022, japan equity: engine −4.7%, realized −4.2%</title></circle>
+<circle class="point data" cx="211.4" cy="284.7" r="4.2"><title>svb-banking-2023, msci world: engine −3.0%, realized −2.6%</title></circle>
+<circle class="point data" cx="211.3" cy="284.8" r="4.2"><title>svb-banking-2023, us tech growth: engine −3.0%, realized −2.6%</title></circle>
+<circle class="point data" cx="222.8" cy="279.5" r="4.2"><title>svb-banking-2023, defensive mix: engine +0.4%, realized +0.1%</title></circle>
+<circle class="point data" cx="207.3" cy="284.2" r="4.2"><title>svb-banking-2023, japan equity: engine −4.2%, realized −2.3%</title></circle>
+<circle class="point data" cx="192.5" cy="294.4" r="4.2"><title>yen-carry-unwind-2024, msci world: engine −8.5%, realized −7.5%</title></circle>
+<circle class="point data" cx="185.3" cy="298.6" r="4.2"><title>yen-carry-unwind-2024, us tech growth: engine −10.6%, realized −9.6%</title></circle>
+<circle class="point data" cx="219.6" cy="280.5" r="4.2"><title>yen-carry-unwind-2024, defensive mix: engine −0.6%, realized −0.4%</title></circle>
+<circle class="point data" cx="183.3" cy="317.7" r="4.2"><title>yen-carry-unwind-2024, japan equity: engine −11.2%, realized −19.3%</title></circle>
+<circle class="point data" cx="179" cy="302.9" r="4.2"><title>us-tariffs-2025, msci world: engine −12.5%, realized −11.8%</title></circle>
+<circle class="point data" cx="174" cy="305.2" r="4.2"><title>us-tariffs-2025, us tech growth: engine −13.9%, realized −13.0%</title></circle>
+<circle class="point data" cx="198.5" cy="291.8" r="4.2"><title>us-tariffs-2025, defensive mix: engine −6.8%, realized −6.2%</title></circle>
+<circle class="point data" cx="189.7" cy="296.3" r="4.2"><title>us-tariffs-2025, japan equity: engine −9.3%, realized −8.5%</title></circle>
+<circle class="point data" cx="156.7" cy="326" r="4.2"><title>corporate-scandals-2002, defensive mix: engine −19.0%, realized −23.6%</title></circle>
+<circle class="point data" cx="210.1" cy="288.7" r="4.2"><title>shanghai-correction-2007, defensive mix: engine −3.4%, realized −4.6%</title></circle>
+<circle class="point data" cx="217.4" cy="282.2" r="4.2"><title>japan-earthquake-2011, defensive mix: engine −1.2%, realized −1.3%</title></circle>
+<circle class="point data" cx="229.6" cy="272.9" r="4.2"><title>swiss-franc-unpeg-2015, msci world: engine +2.4%, realized +3.5%</title></circle>
+<circle class="point data" cx="230.3" cy="271.1" r="4.2"><title>swiss-franc-unpeg-2015, us tech growth: engine +2.6%, realized +4.3%</title></circle>
+<circle class="point data" cx="228" cy="275.8" r="4.2"><title>swiss-franc-unpeg-2015, defensive mix: engine +1.9%, realized +2.0%</title></circle>
+<circle class="point data" cx="186.1" cy="295.7" r="4.2"><title>volmageddon-2018, msci world: engine −10.4%, realized −8.1%</title></circle>
+<circle class="point data" cx="183.8" cy="295" r="4.2"><title>volmageddon-2018, us tech growth: engine −11.1%, realized −7.8%</title></circle>
+<circle class="point data" cx="196.7" cy="298.7" r="4.2"><title>volmageddon-2018, defensive mix: engine −7.3%, realized −9.7%</title></circle>
+<circle class="point data" cx="203.4" cy="291.5" r="4.2"><title>volmageddon-2018, japan equity: engine −5.3%, realized −6.0%</title></circle>
+<circle class="point data" cx="210.3" cy="289.2" r="4.2"><title>trade-war-reescalation-2019, msci world: engine −3.3%, realized −4.9%</title></circle>
+<circle class="point data" cx="206.3" cy="292.8" r="4.2"><title>trade-war-reescalation-2019, us tech growth: engine −4.5%, realized −6.7%</title></circle>
+<circle class="point data" cx="236.7" cy="273.2" r="4.2"><title>trade-war-reescalation-2019, defensive mix: engine +4.5%, realized +3.3%</title></circle>
+<circle class="point data" cx="204.2" cy="278.7" r="4.2"><title>trade-war-reescalation-2019, japan equity: engine −5.1%, realized +0.5%</title></circle>
+<circle class="point data" cx="236" cy="267.7" r="4.2"><title>vaccine-rotation-2020, msci world: engine +4.2%, realized +6.1%</title></circle>
+<circle class="point data" cx="232.7" cy="271.5" r="4.2"><title>vaccine-rotation-2020, us tech growth: engine +3.3%, realized +4.2%</title></circle>
+<circle class="point data" cx="224.1" cy="269.2" r="4.2"><title>vaccine-rotation-2020, defensive mix: engine +0.8%, realized +5.3%</title></circle>
+<circle class="point data" cx="259.5" cy="252.8" r="4.2"><title>vaccine-rotation-2020, japan equity: engine +11.2%, realized +13.7%</title></circle>
+<circle class="point data" cx="193.6" cy="294.2" r="4.2"><title>rates-tantrum-2021, msci world: engine −8.2%, realized −7.4%</title></circle>
+<circle class="point data" cx="180.5" cy="302.2" r="4.2"><title>rates-tantrum-2021, us tech growth: engine −12.0%, realized −11.4%</title></circle>
+<circle class="point data" cx="213.6" cy="286.9" r="4.2"><title>rates-tantrum-2021, defensive mix: engine −2.3%, realized −3.7%</title></circle>
+<circle class="point data" cx="194.1" cy="284.5" r="4.2"><title>rates-tantrum-2021, japan equity: engine −8.1%, realized −2.5%</title></circle>
+<circle class="point data" cx="206.7" cy="289.1" r="4.2"><title>evergrande-2021, msci world: engine −4.3%, realized −4.8%</title></circle>
+<circle class="point data" cx="205" cy="292.1" r="4.2"><title>evergrande-2021, us tech growth: engine −4.8%, realized −6.3%</title></circle>
+<circle class="point data" cx="207.3" cy="287.9" r="4.2"><title>evergrande-2021, defensive mix: engine −4.2%, realized −4.2%</title></circle>
+<circle class="point data" cx="202.3" cy="291.7" r="4.2"><title>evergrande-2021, japan equity: engine −5.7%, realized −6.1%</title></circle>
+<circle class="point data" cx="188.5" cy="295.8" r="4.2"><title>higher-for-longer-2023, msci world: engine −9.7%, realized −8.2%</title></circle>
+<circle class="point data" cx="185.7" cy="298.9" r="4.2"><title>higher-for-longer-2023, us tech growth: engine −10.5%, realized −9.8%</title></circle>
+<circle class="point data" cx="202.4" cy="281" r="4.2"><title>higher-for-longer-2023, defensive mix: engine −5.6%, realized −0.7%</title></circle>
+<circle class="point data" cx="181.2" cy="294.7" r="4.2"><title>higher-for-longer-2023, japan equity: engine −11.8%, realized −7.7%</title></circle>
+<circle class="point data" cx="283" cy="245.6" r="4.2"><title>fed-pivot-rally-2023, msci world: engine +18.0%, realized +17.4%</title></circle>
+<circle class="point data" cx="292.7" cy="239.4" r="4.2"><title>fed-pivot-rally-2023, us tech growth: engine +20.9%, realized +20.5%</title></circle>
+<circle class="point data" cx="248.8" cy="268.3" r="4.2"><title>fed-pivot-rally-2023, defensive mix: engine +8.0%, realized +5.8%</title></circle>
+<circle class="point data" cx="261.3" cy="253.3" r="4.2"><title>fed-pivot-rally-2023, japan equity: engine +11.7%, realized +13.4%</title></circle>
+<circle class="point data" cx="212.8" cy="283.7" r="4.2"><title>ai-capex-shock-2025, msci world: engine −2.5%, realized −2.1%</title></circle>
+<circle class="point data" cx="207.3" cy="289" r="4.2"><title>ai-capex-shock-2025, us tech growth: engine −4.2%, realized −4.7%</title></circle>
+<circle class="point data" cx="227.9" cy="271" r="4.2"><title>ai-capex-shock-2025, defensive mix: engine +1.9%, realized +4.4%</title></circle>
+<circle class="point data" cx="216.8" cy="278.6" r="4.2"><title>ai-capex-shock-2025, japan equity: engine −1.4%, realized +0.5%</title></circle>
+<line class="leader" x1="488" y1="55.5" x2="471" y2="55.5"/>
+<text class="t strong small halo" x="467" y="53.5" text-anchor="end">Biggest miss: 2020 rebound</text>
+<text class="t quiet small halo" x="467" y="68.5" text-anchor="end">US Tech: +80.3% vs +114.1%</text>
+<line class="leader" x1="94.4" y1="352" x2="122.4" y2="369"/>
+<text class="t quiet small halo" x="126.4" y="373">2022 inflation (US Tech)</text>
+<text class="t quiet small halo" x="405.5" y="216.8">Exact match (y = x)</text>
+<text class="t quiet small halo" x="405.5" y="231.8">Shaded: within ±5 pp</text>
+<text class="t strong small" x="644" y="415" text-anchor="end">Engine modeled return</text>
 </svg>
-<svg class="at-s" viewBox="0 0 350 340" role="img" aria-label="Scatter chart of 88 past event and portfolio pairs: the return nami’s engine worked out against the real return. Most sit close to the line where the two are equal. The largest misses are the 2020 rebound, where the engine was up to 34 points too low.">
-<line class="grid" x1="60" y1="296" x2="342" y2="296"/>
-<line class="grid" x1="60" y1="10" x2="60" y2="296"/>
-<text class="t quiet" x="52" y="300.5" text-anchor="end">−50%</text>
-<text class="t quiet" x="60" y="314">−50%</text>
-<line class="axis" x1="60" y1="214.3" x2="342" y2="214.3"/>
-<line class="axis" x1="140.6" y1="10" x2="140.6" y2="296"/>
-<text class="t quiet" x="52" y="218.8" text-anchor="end">0%</text>
-<text class="t quiet" x="140.6" y="314" text-anchor="middle">0%</text>
-<line class="grid" x1="60" y1="132.6" x2="342" y2="132.6"/>
-<line class="grid" x1="221.1" y1="10" x2="221.1" y2="296"/>
-<text class="t quiet" x="52" y="137.1" text-anchor="end">+50%</text>
-<text class="t quiet" x="221.1" y="314" text-anchor="middle">+50%</text>
-<line class="grid" x1="60" y1="50.9" x2="342" y2="50.9"/>
-<line class="grid" x1="301.7" y1="10" x2="301.7" y2="296"/>
-<text class="t quiet" x="52" y="55.4" text-anchor="end">+100%</text>
-<text class="t quiet" x="301.7" y="314" text-anchor="middle">+100%</text>
-<line class="reference" x1="60" y1="296" x2="342" y2="10"/>
-<circle class="point" cx="140.5" cy="213.4" r="4.5"><title>bnp-paribas-credit-2007, defensive mix: engine −0.1%, real +0.5%</title></circle>
-<circle class="point" cx="121.3" cy="238.3" r="4.5"><title>lehman-gfc-2008, defensive mix: engine −11.9%, real −14.7%</title></circle>
-<circle class="point" cx="167.5" cy="183.9" r="4.5"><title>gfc-trough-recovery-2009, defensive mix: engine +16.7%, real +18.6%</title></circle>
-<circle class="point" cx="132.1" cy="217.9" r="4.5"><title>euro-crisis-2010, defensive mix: engine −5.3%, real −2.2%</title></circle>
-<circle class="point" cx="131.1" cy="220.3" r="4.5"><title>us-downgrade-2011, defensive mix: engine −5.9%, real −3.7%</title></circle>
-<circle class="point" cx="143.4" cy="193.7" r="4.5"><title>taper-tantrum-2013, us tech growth: engine +1.8%, real +12.6%</title></circle>
-<circle class="point" cx="137" cy="217.2" r="4.5"><title>taper-tantrum-2013, defensive mix: engine −2.2%, real −1.8%</title></circle>
-<circle class="point" cx="147.8" cy="202" r="4.5"><title>oil-crash-2014, msci world: engine +4.5%, real +7.5%</title></circle>
-<circle class="point" cx="148.9" cy="202.1" r="4.5"><title>oil-crash-2014, us tech growth: engine +5.2%, real +7.5%</title></circle>
-<circle class="point" cx="155.1" cy="190.2" r="4.5"><title>oil-crash-2014, defensive mix: engine +9.0%, real +14.8%</title></circle>
-<circle class="point" cx="129.2" cy="222.2" r="4.5"><title>china-deval-2015, msci world: engine −7.0%, real −4.8%</title></circle>
-<circle class="point" cx="130.1" cy="219.7" r="4.5"><title>china-deval-2015, us tech growth: engine −6.5%, real −3.3%</title></circle>
-<circle class="point" cx="129.7" cy="223.2" r="4.5"><title>china-deval-2015, defensive mix: engine −6.7%, real −5.4%</title></circle>
-<circle class="point" cx="124.6" cy="238.6" r="4.5"><title>china-deval-2015, japan equity: engine −9.9%, real −14.9%</title></circle>
-<circle class="point" cx="146.9" cy="205.6" r="4.5"><title>brexit-2016, msci world: engine +3.9%, real +5.3%</title></circle>
-<circle class="point" cx="148.6" cy="203.5" r="4.5"><title>brexit-2016, us tech growth: engine +5.0%, real +6.6%</title></circle>
-<circle class="point" cx="146.3" cy="205.8" r="4.5"><title>brexit-2016, defensive mix: engine +3.5%, real +5.2%</title></circle>
-<circle class="point" cx="140.3" cy="213.8" r="4.5"><title>brexit-2016, japan equity: engine −0.2%, real +0.3%</title></circle>
-<circle class="point" cx="109.2" cy="244" r="4.5"><title>q4-trade-war-2018, msci world: engine −19.5%, real −18.2%</title></circle>
-<circle class="point" cx="103.9" cy="251.2" r="4.5"><title>q4-trade-war-2018, us tech growth: engine −22.8%, real −22.6%</title></circle>
-<circle class="point" cx="128.3" cy="213.2" r="4.5"><title>q4-trade-war-2018, defensive mix: engine −7.6%, real +0.7%</title></circle>
-<circle class="point" cx="117.2" cy="244.6" r="4.5"><title>q4-trade-war-2018, japan equity: engine −14.5%, real −18.5%</title></circle>
-<circle class="point" cx="87.2" cy="262.5" r="4.5"><title>covid-crash-2020, msci world: engine −33.1%, real −29.5%</title></circle>
-<circle class="point" cx="84.5" cy="263.1" r="4.5"><title>covid-crash-2020, us tech growth: engine −34.8%, real −29.9%</title></circle>
-<circle class="point" cx="105.1" cy="247.1" r="4.5"><title>covid-crash-2020, defensive mix: engine −22.0%, real −20.1%</title></circle>
-<circle class="point" cx="98.8" cy="259.3" r="4.5"><title>covid-crash-2020, japan equity: engine −25.9%, real −27.6%</title></circle>
-<circle class="point" cx="252.3" cy="62.6" r="4.5"><title>covid-liquidity-2020, msci world: engine +69.3%, real +92.8%</title></circle>
-<circle class="point" cx="269.9" cy="27.8" r="4.5"><title>covid-liquidity-2020, us tech growth: engine +80.3%, real +114.1%</title></circle>
-<circle class="point" cx="195.5" cy="159.3" r="4.5"><title>covid-liquidity-2020, defensive mix: engine +34.1%, real +33.7%</title></circle>
-<circle class="point" cx="209" cy="139.1" r="4.5"><title>covid-liquidity-2020, japan equity: engine +42.5%, real +46.0%</title></circle>
-<circle class="point" cx="91.1" cy="255.6" r="4.5"><title>inflation-ukraine-2022, msci world: engine −30.7%, real −25.3%</title></circle>
-<circle class="point" cx="77.6" cy="270.3" r="4.5"><title>inflation-ukraine-2022, us tech growth: engine −39.1%, real −34.3%</title></circle>
-<circle class="point" cx="129.4" cy="213.6" r="4.5"><title>inflation-ukraine-2022, defensive mix: engine −6.9%, real +0.4%</title></circle>
-<circle class="point" cx="118.7" cy="249" r="4.5"><title>inflation-ukraine-2022, japan equity: engine −13.6%, real −21.3%</title></circle>
-<circle class="point" cx="130.1" cy="226" r="4.5"><title>uk-gilt-crisis-2022, msci world: engine −6.5%, real −7.2%</title></circle>
-<circle class="point" cx="127.6" cy="229.6" r="4.5"><title>uk-gilt-crisis-2022, us tech growth: engine −8.1%, real −9.4%</title></circle>
-<circle class="point" cx="137.3" cy="216.9" r="4.5"><title>uk-gilt-crisis-2022, defensive mix: engine −2.0%, real −1.6%</title></circle>
-<circle class="point" cx="133.1" cy="221.2" r="4.5"><title>uk-gilt-crisis-2022, japan equity: engine −4.7%, real −4.2%</title></circle>
-<circle class="point" cx="135.8" cy="218.5" r="4.5"><title>svb-banking-2023, msci world: engine −3.0%, real −2.6%</title></circle>
-<circle class="point" cx="135.7" cy="218.6" r="4.5"><title>svb-banking-2023, us tech growth: engine −3.0%, real −2.6%</title></circle>
-<circle class="point" cx="141.2" cy="214.1" r="4.5"><title>svb-banking-2023, defensive mix: engine +0.4%, real +0.1%</title></circle>
-<circle class="point" cx="133.8" cy="218.1" r="4.5"><title>svb-banking-2023, japan equity: engine −4.2%, real −2.3%</title></circle>
-<circle class="point" cx="126.8" cy="226.5" r="4.5"><title>yen-carry-unwind-2024, msci world: engine −8.5%, real −7.5%</title></circle>
-<circle class="point" cx="123.4" cy="230" r="4.5"><title>yen-carry-unwind-2024, us tech growth: engine −10.6%, real −9.6%</title></circle>
-<circle class="point" cx="139.7" cy="215" r="4.5"><title>yen-carry-unwind-2024, defensive mix: engine −0.6%, real −0.4%</title></circle>
-<circle class="point" cx="122.5" cy="245.9" r="4.5"><title>yen-carry-unwind-2024, japan equity: engine −11.2%, real −19.3%</title></circle>
-<circle class="point" cx="120.4" cy="233.6" r="4.5"><title>us-tariffs-2025, msci world: engine −12.5%, real −11.8%</title></circle>
-<circle class="point" cx="118.1" cy="235.5" r="4.5"><title>us-tariffs-2025, us tech growth: engine −13.9%, real −13.0%</title></circle>
-<circle class="point" cx="129.7" cy="224.4" r="4.5"><title>us-tariffs-2025, defensive mix: engine −6.8%, real −6.2%</title></circle>
-<circle class="point" cx="125.5" cy="228.1" r="4.5"><title>us-tariffs-2025, japan equity: engine −9.3%, real −8.5%</title></circle>
-<circle class="point" cx="109.9" cy="252.8" r="4.5"><title>corporate-scandals-2002, defensive mix: engine −19.0%, real −23.6%</title></circle>
-<circle class="point" cx="135.1" cy="221.8" r="4.5"><title>shanghai-correction-2007, defensive mix: engine −3.4%, real −4.6%</title></circle>
-<circle class="point" cx="138.6" cy="216.4" r="4.5"><title>japan-earthquake-2011, defensive mix: engine −1.2%, real −1.3%</title></circle>
-<circle class="point" cx="144.4" cy="208.6" r="4.5"><title>swiss-franc-unpeg-2015, msci world: engine +2.4%, real +3.5%</title></circle>
-<circle class="point" cx="144.7" cy="207.2" r="4.5"><title>swiss-franc-unpeg-2015, us tech growth: engine +2.6%, real +4.3%</title></circle>
-<circle class="point" cx="143.6" cy="211" r="4.5"><title>swiss-franc-unpeg-2015, defensive mix: engine +1.9%, real +2.0%</title></circle>
-<circle class="point" cx="123.8" cy="227.6" r="4.5"><title>volmageddon-2018, msci world: engine −10.4%, real −8.1%</title></circle>
-<circle class="point" cx="122.7" cy="227" r="4.5"><title>volmageddon-2018, us tech growth: engine −11.1%, real −7.8%</title></circle>
-<circle class="point" cx="128.8" cy="230.1" r="4.5"><title>volmageddon-2018, defensive mix: engine −7.3%, real −9.7%</title></circle>
-<circle class="point" cx="132" cy="224.1" r="4.5"><title>volmageddon-2018, japan equity: engine −5.3%, real −6.0%</title></circle>
-<circle class="point" cx="135.2" cy="222.2" r="4.5"><title>trade-war-reescalation-2019, msci world: engine −3.3%, real −4.9%</title></circle>
-<circle class="point" cx="133.4" cy="225.2" r="4.5"><title>trade-war-reescalation-2019, us tech growth: engine −4.5%, real −6.7%</title></circle>
-<circle class="point" cx="147.8" cy="208.9" r="4.5"><title>trade-war-reescalation-2019, defensive mix: engine +4.5%, real +3.3%</title></circle>
-<circle class="point" cx="132.4" cy="213.5" r="4.5"><title>trade-war-reescalation-2019, japan equity: engine −5.1%, real +0.5%</title></circle>
-<circle class="point" cx="147.4" cy="204.4" r="4.5"><title>vaccine-rotation-2020, msci world: engine +4.2%, real +6.1%</title></circle>
-<circle class="point" cx="145.9" cy="207.5" r="4.5"><title>vaccine-rotation-2020, us tech growth: engine +3.3%, real +4.2%</title></circle>
-<circle class="point" cx="141.8" cy="205.6" r="4.5"><title>vaccine-rotation-2020, defensive mix: engine +0.8%, real +5.3%</title></circle>
-<circle class="point" cx="158.5" cy="191.9" r="4.5"><title>vaccine-rotation-2020, japan equity: engine +11.2%, real +13.7%</title></circle>
-<circle class="point" cx="127.3" cy="226.4" r="4.5"><title>rates-tantrum-2021, msci world: engine −8.2%, real −7.4%</title></circle>
-<circle class="point" cx="121.2" cy="233" r="4.5"><title>rates-tantrum-2021, us tech growth: engine −12.0%, real −11.4%</title></circle>
-<circle class="point" cx="136.8" cy="220.3" r="4.5"><title>rates-tantrum-2021, defensive mix: engine −2.3%, real −3.7%</title></circle>
-<circle class="point" cx="127.6" cy="218.3" r="4.5"><title>rates-tantrum-2021, japan equity: engine −8.1%, real −2.5%</title></circle>
-<circle class="point" cx="133.6" cy="222.2" r="4.5"><title>evergrande-2021, msci world: engine −4.3%, real −4.8%</title></circle>
-<circle class="point" cx="132.8" cy="224.6" r="4.5"><title>evergrande-2021, us tech growth: engine −4.8%, real −6.3%</title></circle>
-<circle class="point" cx="133.9" cy="221.1" r="4.5"><title>evergrande-2021, defensive mix: engine −4.2%, real −4.2%</title></circle>
-<circle class="point" cx="131.5" cy="224.3" r="4.5"><title>evergrande-2021, japan equity: engine −5.7%, real −6.1%</title></circle>
-<circle class="point" cx="124.9" cy="227.7" r="4.5"><title>higher-for-longer-2023, msci world: engine −9.7%, real −8.2%</title></circle>
-<circle class="point" cx="123.6" cy="230.3" r="4.5"><title>higher-for-longer-2023, us tech growth: engine −10.5%, real −9.8%</title></circle>
-<circle class="point" cx="131.5" cy="215.4" r="4.5"><title>higher-for-longer-2023, defensive mix: engine −5.6%, real −0.7%</title></circle>
-<circle class="point" cx="121.5" cy="226.8" r="4.5"><title>higher-for-longer-2023, japan equity: engine −11.8%, real −7.7%</title></circle>
-<circle class="point" cx="169.6" cy="185.9" r="4.5"><title>fed-pivot-rally-2023, msci world: engine +18.0%, real +17.4%</title></circle>
-<circle class="point" cx="174.2" cy="180.8" r="4.5"><title>fed-pivot-rally-2023, us tech growth: engine +20.9%, real +20.5%</title></circle>
-<circle class="point" cx="153.5" cy="204.8" r="4.5"><title>fed-pivot-rally-2023, defensive mix: engine +8.0%, real +5.8%</title></circle>
-<circle class="point" cx="159.4" cy="192.3" r="4.5"><title>fed-pivot-rally-2023, japan equity: engine +11.7%, real +13.4%</title></circle>
-<circle class="point" cx="136.5" cy="217.7" r="4.5"><title>ai-capex-shock-2025, msci world: engine −2.5%, real −2.1%</title></circle>
-<circle class="point" cx="133.8" cy="222" r="4.5"><title>ai-capex-shock-2025, us tech growth: engine −4.2%, real −4.7%</title></circle>
-<circle class="point" cx="143.6" cy="207.1" r="4.5"><title>ai-capex-shock-2025, defensive mix: engine +1.9%, real +4.4%</title></circle>
-<circle class="point" cx="138.3" cy="213.4" r="4.5"><title>ai-capex-shock-2025, japan equity: engine −1.4%, real +0.5%</title></circle>
-<text class="t halo" x="257.9" y="26.8" text-anchor="end">Biggest miss: the</text>
-<text class="t halo" x="257.9" y="43.8" text-anchor="end">2020 rebound</text>
-<text class="t quiet halo" x="201.8" y="181.6">On the line, the</text>
-<text class="t quiet halo" x="201.8" y="198.6">engine is exact</text>
-<text class="t strong" x="60" y="24">Real return</text>
-<text class="t strong" x="342" y="336" text-anchor="end">Return the engine worked out</text>
-</svg><figcaption>Each dot is one portfolio in one past event, from 2002 to 2025.</figcaption></figure>
-    <p class="when">Methods and tools: ridge regression on market factors, language model research with cited sources, Rust, React, Google Cloud.</p>
+<svg class="at-s" viewBox="0 0 350 340" role="img" aria-label="Scatter chart of 88 historical event and portfolio pairs from 2002 to 2025: nami’s deterministic engine return against realized portfolio return. Mean absolute error is 2.86 percentage points, median error 1.61 points, sign accuracy 93.2%, and Pearson correlation 0.98. The largest misses are the 2020 liquidity rebound, where the engine underestimated US Tech by 33.8 points.">
+<text class="t strong small" x="50" y="16">Realized return</text>
+<text class="t quiet small" x="338" y="16" text-anchor="end">88 pairs | MAE 2.86 pp | r = 0.98</text>
+<polygon class="band" points="50,288.4 329.6,34 338,34 338,41.6 58.4,296 50,296"/>
+<line class="grid" x1="50" y1="283.8" x2="338" y2="283.8"/>
+<line class="grid" x1="63.4" y1="34" x2="63.4" y2="296"/>
+<text class="t quiet small" x="42" y="287.8" text-anchor="end">−40%</text>
+<text class="t quiet small" x="63.4" y="313" text-anchor="middle">−40%</text>
+<line class="axis" x1="50" y1="222.9" x2="338" y2="222.9"/>
+<line class="axis" x1="130.4" y1="34" x2="130.4" y2="296"/>
+<text class="t quiet small" x="42" y="226.9" text-anchor="end">0%</text>
+<text class="t quiet small" x="130.4" y="313" text-anchor="middle">0%</text>
+<line class="grid" x1="50" y1="162" x2="338" y2="162"/>
+<line class="grid" x1="197.3" y1="34" x2="197.3" y2="296"/>
+<text class="t quiet small" x="42" y="166" text-anchor="end">+40%</text>
+<text class="t quiet small" x="197.3" y="313" text-anchor="middle">+40%</text>
+<line class="grid" x1="50" y1="101" x2="338" y2="101"/>
+<line class="grid" x1="264.3" y1="34" x2="264.3" y2="296"/>
+<text class="t quiet small" x="42" y="105" text-anchor="end">+80%</text>
+<text class="t quiet small" x="264.3" y="313" text-anchor="middle">+80%</text>
+<line class="grid" x1="50" y1="40.1" x2="338" y2="40.1"/>
+<line class="grid" x1="331.3" y1="34" x2="331.3" y2="296"/>
+<text class="t quiet small" x="42" y="44.1" text-anchor="end">+120%</text>
+<text class="t quiet small" x="331.3" y="313" text-anchor="middle">+120%</text>
+<line class="reference" x1="50" y1="296" x2="338" y2="34"/>
+<circle class="point data" cx="130.3" cy="222.1" r="3.6"><title>bnp-paribas-credit-2007, defensive mix: engine −0.1%, realized +0.5%</title></circle>
+<circle class="point data" cx="110.4" cy="245.3" r="3.6"><title>lehman-gfc-2008, defensive mix: engine −11.9%, realized −14.7%</title></circle>
+<circle class="point data" cx="158.3" cy="194.5" r="3.6"><title>gfc-trough-recovery-2009, defensive mix: engine +16.7%, realized +18.6%</title></circle>
+<circle class="point data" cx="121.6" cy="226.3" r="3.6"><title>euro-crisis-2010, defensive mix: engine −5.3%, realized −2.2%</title></circle>
+<circle class="point data" cx="120.6" cy="228.5" r="3.6"><title>us-downgrade-2011, defensive mix: engine −5.9%, realized −3.7%</title></circle>
+<circle class="point data" cx="133.3" cy="203.7" r="3.6"><title>taper-tantrum-2013, us tech growth: engine +1.8%, realized +12.6%</title></circle>
+<circle class="point data" cx="126.6" cy="225.6" r="3.6"><title>taper-tantrum-2013, defensive mix: engine −2.2%, realized −1.8%</title></circle>
+<circle class="point data" cx="137.9" cy="211.5" r="3.6"><title>oil-crash-2014, msci world: engine +4.5%, realized +7.5%</title></circle>
+<circle class="point data" cx="139" cy="211.5" r="3.6"><title>oil-crash-2014, us tech growth: engine +5.2%, realized +7.5%</title></circle>
+<circle class="point data" cx="145.5" cy="200.4" r="3.6"><title>oil-crash-2014, defensive mix: engine +9.0%, realized +14.8%</title></circle>
+<circle class="point data" cx="118.6" cy="230.2" r="3.6"><title>china-deval-2015, msci world: engine −7.0%, realized −4.8%</title></circle>
+<circle class="point data" cx="119.5" cy="227.9" r="3.6"><title>china-deval-2015, us tech growth: engine −6.5%, realized −3.3%</title></circle>
+<circle class="point data" cx="119.1" cy="231.2" r="3.6"><title>china-deval-2015, defensive mix: engine −6.7%, realized −5.4%</title></circle>
+<circle class="point data" cx="113.7" cy="245.6" r="3.6"><title>china-deval-2015, japan equity: engine −9.9%, realized −14.9%</title></circle>
+<circle class="point data" cx="136.9" cy="214.8" r="3.6"><title>brexit-2016, msci world: engine +3.9%, realized +5.3%</title></circle>
+<circle class="point data" cx="138.7" cy="212.9" r="3.6"><title>brexit-2016, us tech growth: engine +5.0%, realized +6.6%</title></circle>
+<circle class="point data" cx="136.3" cy="214.9" r="3.6"><title>brexit-2016, defensive mix: engine +3.5%, realized +5.2%</title></circle>
+<circle class="point data" cx="130.1" cy="222.5" r="3.6"><title>brexit-2016, japan equity: engine −0.2%, realized +0.3%</title></circle>
+<circle class="point data" cx="97.8" cy="250.6" r="3.6"><title>q4-trade-war-2018, msci world: engine −19.5%, realized −18.2%</title></circle>
+<circle class="point data" cx="92.2" cy="257.3" r="3.6"><title>q4-trade-war-2018, us tech growth: engine −22.8%, realized −22.6%</title></circle>
+<circle class="point data" cx="117.6" cy="221.9" r="3.6"><title>q4-trade-war-2018, defensive mix: engine −7.6%, realized +0.7%</title></circle>
+<circle class="point data" cx="106.1" cy="251.1" r="3.6"><title>q4-trade-war-2018, japan equity: engine −14.5%, realized −18.5%</title></circle>
+<circle class="point data" cx="74.9" cy="267.8" r="3.6"><title>covid-crash-2020, msci world: engine −33.1%, realized −29.5%</title></circle>
+<circle class="point data" cx="72.1" cy="268.4" r="3.6"><title>covid-crash-2020, us tech growth: engine −34.8%, realized −29.9%</title></circle>
+<circle class="point data" cx="93.5" cy="253.4" r="3.6"><title>covid-crash-2020, defensive mix: engine −22.0%, realized −20.1%</title></circle>
+<circle class="point data" cx="86.9" cy="264.8" r="3.6"><title>covid-crash-2020, japan equity: engine −25.9%, realized −27.6%</title></circle>
+<circle class="point outlier" cx="246.4" cy="81.5" r="3.6"><title>covid-liquidity-2020, msci world: engine +69.3%, realized +92.8%</title></circle>
+<circle class="point outlier" cx="264.8" cy="49.1" r="3.6"><title>covid-liquidity-2020, us tech growth: engine +80.3%, realized +114.1%</title></circle>
+<circle class="point data" cx="187.4" cy="171.6" r="3.6"><title>covid-liquidity-2020, defensive mix: engine +34.1%, realized +33.7%</title></circle>
+<circle class="point data" cx="201.5" cy="152.8" r="3.6"><title>covid-liquidity-2020, japan equity: engine +42.5%, realized +46.0%</title></circle>
+<circle class="point data" cx="79" cy="261.4" r="3.6"><title>inflation-ukraine-2022, msci world: engine −30.7%, realized −25.3%</title></circle>
+<circle class="point data" cx="64.9" cy="275.1" r="3.6"><title>inflation-ukraine-2022, us tech growth: engine −39.1%, realized −34.3%</title></circle>
+<circle class="point data" cx="118.8" cy="222.3" r="3.6"><title>inflation-ukraine-2022, defensive mix: engine −6.9%, realized +0.4%</title></circle>
+<circle class="point data" cx="107.7" cy="255.3" r="3.6"><title>inflation-ukraine-2022, japan equity: engine −13.6%, realized −21.3%</title></circle>
+<circle class="point data" cx="119.5" cy="233.8" r="3.6"><title>uk-gilt-crisis-2022, msci world: engine −6.5%, realized −7.2%</title></circle>
+<circle class="point data" cx="116.9" cy="237.2" r="3.6"><title>uk-gilt-crisis-2022, us tech growth: engine −8.1%, realized −9.4%</title></circle>
+<circle class="point data" cx="126.9" cy="225.3" r="3.6"><title>uk-gilt-crisis-2022, defensive mix: engine −2.0%, realized −1.6%</title></circle>
+<circle class="point data" cx="122.6" cy="229.3" r="3.6"><title>uk-gilt-crisis-2022, japan equity: engine −4.7%, realized −4.2%</title></circle>
+<circle class="point data" cx="125.4" cy="226.8" r="3.6"><title>svb-banking-2023, msci world: engine −3.0%, realized −2.6%</title></circle>
+<circle class="point data" cx="125.3" cy="226.9" r="3.6"><title>svb-banking-2023, us tech growth: engine −3.0%, realized −2.6%</title></circle>
+<circle class="point data" cx="131" cy="222.7" r="3.6"><title>svb-banking-2023, defensive mix: engine +0.4%, realized +0.1%</title></circle>
+<circle class="point data" cx="123.4" cy="226.4" r="3.6"><title>svb-banking-2023, japan equity: engine −4.2%, realized −2.3%</title></circle>
+<circle class="point data" cx="116.1" cy="234.3" r="3.6"><title>yen-carry-unwind-2024, msci world: engine −8.5%, realized −7.5%</title></circle>
+<circle class="point data" cx="112.6" cy="237.5" r="3.6"><title>yen-carry-unwind-2024, us tech growth: engine −10.6%, realized −9.6%</title></circle>
+<circle class="point data" cx="129.4" cy="223.5" r="3.6"><title>yen-carry-unwind-2024, defensive mix: engine −0.6%, realized −0.4%</title></circle>
+<circle class="point data" cx="111.6" cy="252.3" r="3.6"><title>yen-carry-unwind-2024, japan equity: engine −11.2%, realized −19.3%</title></circle>
+<circle class="point data" cx="109.5" cy="240.9" r="3.6"><title>us-tariffs-2025, msci world: engine −12.5%, realized −11.8%</title></circle>
+<circle class="point data" cx="107" cy="242.7" r="3.6"><title>us-tariffs-2025, us tech growth: engine −13.9%, realized −13.0%</title></circle>
+<circle class="point data" cx="119" cy="232.3" r="3.6"><title>us-tariffs-2025, defensive mix: engine −6.8%, realized −6.2%</title></circle>
+<circle class="point data" cx="114.7" cy="235.8" r="3.6"><title>us-tariffs-2025, japan equity: engine −9.3%, realized −8.5%</title></circle>
+<circle class="point data" cx="98.5" cy="258.8" r="3.6"><title>corporate-scandals-2002, defensive mix: engine −19.0%, realized −23.6%</title></circle>
+<circle class="point data" cx="124.7" cy="229.9" r="3.6"><title>shanghai-correction-2007, defensive mix: engine −3.4%, realized −4.6%</title></circle>
+<circle class="point data" cx="128.4" cy="224.8" r="3.6"><title>japan-earthquake-2011, defensive mix: engine −1.2%, realized −1.3%</title></circle>
+<circle class="point data" cx="134.3" cy="217.6" r="3.6"><title>swiss-franc-unpeg-2015, msci world: engine +2.4%, realized +3.5%</title></circle>
+<circle class="point data" cx="134.7" cy="216.3" r="3.6"><title>swiss-franc-unpeg-2015, us tech growth: engine +2.6%, realized +4.3%</title></circle>
+<circle class="point data" cx="133.5" cy="219.9" r="3.6"><title>swiss-franc-unpeg-2015, defensive mix: engine +1.9%, realized +2.0%</title></circle>
+<circle class="point data" cx="113" cy="235.3" r="3.6"><title>volmageddon-2018, msci world: engine −10.4%, realized −8.1%</title></circle>
+<circle class="point data" cx="111.8" cy="234.7" r="3.6"><title>volmageddon-2018, us tech growth: engine −11.1%, realized −7.8%</title></circle>
+<circle class="point data" cx="118.1" cy="237.6" r="3.6"><title>volmageddon-2018, defensive mix: engine −7.3%, realized −9.7%</title></circle>
+<circle class="point data" cx="121.5" cy="232.1" r="3.6"><title>volmageddon-2018, japan equity: engine −5.3%, realized −6.0%</title></circle>
+<circle class="point data" cx="124.8" cy="230.3" r="3.6"><title>trade-war-reescalation-2019, msci world: engine −3.3%, realized −4.9%</title></circle>
+<circle class="point data" cx="122.9" cy="233.1" r="3.6"><title>trade-war-reescalation-2019, us tech growth: engine −4.5%, realized −6.7%</title></circle>
+<circle class="point data" cx="137.8" cy="217.9" r="3.6"><title>trade-war-reescalation-2019, defensive mix: engine +4.5%, realized +3.3%</title></circle>
+<circle class="point data" cx="121.8" cy="222.2" r="3.6"><title>trade-war-reescalation-2019, japan equity: engine −5.1%, realized +0.5%</title></circle>
+<circle class="point data" cx="137.5" cy="213.6" r="3.6"><title>vaccine-rotation-2020, msci world: engine +4.2%, realized +6.1%</title></circle>
+<circle class="point data" cx="135.9" cy="216.5" r="3.6"><title>vaccine-rotation-2020, us tech growth: engine +3.3%, realized +4.2%</title></circle>
+<circle class="point data" cx="131.6" cy="214.8" r="3.6"><title>vaccine-rotation-2020, defensive mix: engine +0.8%, realized +5.3%</title></circle>
+<circle class="point data" cx="149" cy="202.1" r="3.6"><title>vaccine-rotation-2020, japan equity: engine +11.2%, realized +13.7%</title></circle>
+<circle class="point data" cx="116.6" cy="234.2" r="3.6"><title>rates-tantrum-2021, msci world: engine −8.2%, realized −7.4%</title></circle>
+<circle class="point data" cx="110.2" cy="240.3" r="3.6"><title>rates-tantrum-2021, us tech growth: engine −12.0%, realized −11.4%</title></circle>
+<circle class="point data" cx="126.5" cy="228.5" r="3.6"><title>rates-tantrum-2021, defensive mix: engine −2.3%, realized −3.7%</title></circle>
+<circle class="point data" cx="116.9" cy="226.6" r="3.6"><title>rates-tantrum-2021, japan equity: engine −8.1%, realized −2.5%</title></circle>
+<circle class="point data" cx="123.1" cy="230.2" r="3.6"><title>evergrande-2021, msci world: engine −4.3%, realized −4.8%</title></circle>
+<circle class="point data" cx="122.3" cy="232.5" r="3.6"><title>evergrande-2021, us tech growth: engine −4.8%, realized −6.3%</title></circle>
+<circle class="point data" cx="123.4" cy="229.3" r="3.6"><title>evergrande-2021, defensive mix: engine −4.2%, realized −4.2%</title></circle>
+<circle class="point data" cx="120.9" cy="232.2" r="3.6"><title>evergrande-2021, japan equity: engine −5.7%, realized −6.1%</title></circle>
+<circle class="point data" cx="114.1" cy="235.4" r="3.6"><title>higher-for-longer-2023, msci world: engine −9.7%, realized −8.2%</title></circle>
+<circle class="point data" cx="112.8" cy="237.8" r="3.6"><title>higher-for-longer-2023, us tech growth: engine −10.5%, realized −9.8%</title></circle>
+<circle class="point data" cx="121" cy="223.9" r="3.6"><title>higher-for-longer-2023, defensive mix: engine −5.6%, realized −0.7%</title></circle>
+<circle class="point data" cx="110.6" cy="234.6" r="3.6"><title>higher-for-longer-2023, japan equity: engine −11.8%, realized −7.7%</title></circle>
+<circle class="point data" cx="160.6" cy="196.5" r="3.6"><title>fed-pivot-rally-2023, msci world: engine +18.0%, realized +17.4%</title></circle>
+<circle class="point data" cx="165.3" cy="191.6" r="3.6"><title>fed-pivot-rally-2023, us tech growth: engine +20.9%, realized +20.5%</title></circle>
+<circle class="point data" cx="143.8" cy="214" r="3.6"><title>fed-pivot-rally-2023, defensive mix: engine +8.0%, realized +5.8%</title></circle>
+<circle class="point data" cx="149.9" cy="202.4" r="3.6"><title>fed-pivot-rally-2023, japan equity: engine +11.7%, realized +13.4%</title></circle>
+<circle class="point data" cx="126.1" cy="226" r="3.6"><title>ai-capex-shock-2025, msci world: engine −2.5%, realized −2.1%</title></circle>
+<circle class="point data" cx="123.4" cy="230.1" r="3.6"><title>ai-capex-shock-2025, us tech growth: engine −4.2%, realized −4.7%</title></circle>
+<circle class="point data" cx="133.5" cy="216.2" r="3.6"><title>ai-capex-shock-2025, defensive mix: engine +1.9%, realized +4.4%</title></circle>
+<circle class="point data" cx="128.1" cy="222.1" r="3.6"><title>ai-capex-shock-2025, japan equity: engine −1.4%, realized +0.5%</title></circle>
+<line class="leader" x1="257.8" y1="49.1" x2="246.8" y2="49.1"/>
+<text class="t strong small halo" x="242.8" y="47.1" text-anchor="end">2020 rebound</text>
+<text class="t quiet small halo" x="242.8" y="62.1" text-anchor="end">+80.3% vs +114.1%</text>
+<text class="t quiet small halo" x="207.4" y="186.3">Exact match</text>
+<text class="t strong small" x="338" y="335" text-anchor="end">Engine modeled return</text>
+</svg><figcaption>88 event and portfolio pairs (2002 to 2025), plotting nami’s deterministic engine return against realized return. The shaded band marks ±5 percentage points.</figcaption></figure>
+    </div>
+    <ul class="tags" aria-label="Methods and tools">
+      <li>Rust (Axum, nalgebra)</li><li>standardized ridge regression</li><li>28-factor universe</li><li>Vertex AI grounded search</li><li>React and TypeScript</li><li>Google Cloud Run</li>
+    </ul>
   </div>
 </section>
 <section class="wrap project" id="lstm-var" aria-labelledby="lstm-var-heading">
   <div class="project-text">
     <h2 id="lstm-var-heading">LSTM VaR</h2>
     <p class="when">Solo coursework, Georgia Tech, 2024</p>
-    <p>Value at risk is the daily loss a portfolio should go past only rarely, here one day in 20. This project compares three ways of estimating it for seven US stock portfolios: historical simulation, Monte Carlo and an LSTM network that forecasts both the average return and how much it will vary.</p>
+    <p>One-day 95% Value at Risk sets a daily loss threshold that a portfolio should breach about once every 20 trading days. Using 435 US stocks over 3,771 trading days (2009 to 2024), this study compares three estimators across seven portfolios: 1,008-day historical simulation, 252-day parametric Monte Carlo, and a two-layer LSTM forecasting conditional mean return and volatility.</p>
     
-    <p class="links"><a href="https://github.com/ignitesplash101/LSTM_VaR_project/blob/main/rseet3_final_project_report_group_165.pdf">Report (PDF)</a> <a href="https://github.com/ignitesplash101/LSTM_VaR_project">Code</a></p>
+    
+    <div class="links">
+      <a class="btn btn-subtle" href="https://github.com/ignitesplash101/LSTM_VaR_project/blob/main/rseet3_final_project_report_group_165.pdf">Report (PDF)</a><a class="btn btn-subtle" href="https://github.com/ignitesplash101/LSTM_VaR_project">Code</a>
+    </div>
   </div>
   <div class="project-result">
-    <p class="finding">In the 2020 crash all three failed, but not equally. For the market-cap portfolio, losses went past the historical and Monte Carlo limits on 13 of 24 days, and past the LSTM’s on 6. About one would be expected. It is one short window, so it shows how the methods behave, not which is best.</p>
-    <figure class="chart chart-var-methods"><svg class="at-m" viewBox="0 0 660 284" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
-<line class="grid" x1="50" y1="46" x2="238.7" y2="46"/>
-<text class="t quiet" x="44" y="50.5" text-anchor="end">+10%</text>
-<line class="grid" x1="50" y1="92" x2="238.7" y2="92"/>
-<text class="t quiet" x="44" y="96.5" text-anchor="end">+5%</text>
-<text class="t quiet" x="44" y="142.5" text-anchor="end">0%</text>
-<line class="grid" x1="50" y1="184" x2="238.7" y2="184"/>
-<text class="t quiet" x="44" y="188.5" text-anchor="end">−5%</text>
-<line class="grid" x1="50" y1="230" x2="238.7" y2="230"/>
-<text class="t quiet" x="44" y="234.5" text-anchor="end">−10%</text>
-<line class="grid" x1="50" y1="276" x2="238.7" y2="276"/>
-<text class="t quiet" x="44" y="280.5" text-anchor="end">−15%</text>
-<rect class="mark" x="51" y="137.1" width="5.9" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="58.9" y="128.3" width="5.9" height="9.7"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="66.7" y="138" width="5.9" height="5.5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
-<rect class="breach" x="74.6" y="138" width="5.9" height="14.2"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
-<rect class="breach" x="82.4" y="138" width="5.9" height="36.6"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
-<rect class="breach" x="90.3" y="138" width="5.9" height="28.7"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="98.2" y="138" width="5.9" height="0.8"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
-<rect class="breach" x="106" y="138" width="5.9" height="45.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="113.9" y="138" width="5.9" height="0.8"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
-<rect class="mark" x="121.8" y="95.2" width="5.9" height="42.8"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
-<rect class="breach" x="129.6" y="138" width="5.9" height="27"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="137.5" y="99.3" width="5.9" height="38.7"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
-<rect class="breach" x="145.3" y="138" width="5.9" height="32.5"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
-<rect class="breach" x="153.2" y="138" width="5.9" height="17.4"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
-<rect class="breach" x="161.1" y="138" width="5.9" height="76"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
-<rect class="mark" x="168.9" y="89.8" width="5.9" height="48.2"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
-<rect class="breach" x="176.8" y="138" width="5.9" height="45.3"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="184.6" y="138" width="5.9" height="96.1"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="192.5" y="54.5" width="5.9" height="83.5"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
-<rect class="breach" x="200.4" y="138" width="5.9" height="126.6"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="208.2" y="86.8" width="5.9" height="51.2"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
-<rect class="breach" x="216.1" y="138" width="5.9" height="55.7"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="223.9" y="119.5" width="5.9" height="18.5"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
-<rect class="breach" x="231.8" y="138" width="5.9" height="37.8"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
-<line class="axis" x1="50" y1="138" x2="238.7" y2="138"/>
-<path class="threshold" d="M50 151.2H57.9V151.2H65.7V151.2H73.6V151.2H81.4V151.5H89.3V151.8H97.2V152.1H105V152.1H112.9V152.2H120.8V152.2H128.6V152.2H136.5V152.5H144.3V152.5H152.2V152.7H160.1V153.1H167.9V153.4H175.8V153.4H183.6V153.6H191.5V153.7H199.4V153.7H207.2V153.8H215.1V153.8H222.9V154H230.8V154H238.7"/>
-<text class="t strong" x="50" y="18">Historical</text>
-<text class="t" x="50" y="37">13 breaches in 24 days</text>
-<line class="grid" x1="260.7" y1="46" x2="449.3" y2="46"/>
-<line class="grid" x1="260.7" y1="92" x2="449.3" y2="92"/>
-<line class="grid" x1="260.7" y1="184" x2="449.3" y2="184"/>
-<line class="grid" x1="260.7" y1="230" x2="449.3" y2="230"/>
-<line class="grid" x1="260.7" y1="276" x2="449.3" y2="276"/>
-<rect class="mark" x="261.7" y="137.1" width="5.9" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="269.5" y="128.3" width="5.9" height="9.7"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
-<rect class="mark" x="277.4" y="138" width="5.9" height="5.5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
-<rect class="breach" x="285.2" y="138" width="5.9" height="14.2"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
-<rect class="breach" x="293.1" y="138" width="5.9" height="36.6"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
-<rect class="breach" x="301" y="138" width="5.9" height="28.7"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
-<rect class="mark" x="308.8" y="138" width="5.9" height="0.8"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
-<rect class="breach" x="316.7" y="138" width="5.9" height="45.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="324.6" y="138" width="5.9" height="0.8"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
-<rect class="mark" x="332.4" y="95.2" width="5.9" height="42.8"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
-<rect class="breach" x="340.3" y="138" width="5.9" height="27"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
-<rect class="mark" x="348.1" y="99.3" width="5.9" height="38.7"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
-<rect class="breach" x="356" y="138" width="5.9" height="32.5"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="363.9" y="138" width="5.9" height="17.4"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="371.7" y="138" width="5.9" height="76"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="379.6" y="89.8" width="5.9" height="48.2"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
-<rect class="breach" x="387.4" y="138" width="5.9" height="45.3"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
-<rect class="breach" x="395.3" y="138" width="5.9" height="96.1"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
-<rect class="mark" x="403.2" y="54.5" width="5.9" height="83.5"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
-<rect class="breach" x="411" y="138" width="5.9" height="126.6"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
-<rect class="mark" x="418.9" y="86.8" width="5.9" height="51.2"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
-<rect class="breach" x="426.7" y="138" width="5.9" height="55.7"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
-<rect class="mark" x="434.6" y="119.5" width="5.9" height="18.5"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
-<rect class="breach" x="442.5" y="138" width="5.9" height="37.8"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
-<line class="axis" x1="260.7" y1="138" x2="449.3" y2="138"/>
-<path class="threshold" d="M260.7 150.6H268.5V150.3H276.4V150.6H284.2V149.3H292.1V150.1H300V150.6H307.8V151.6H315.7V151.6H323.6V152.4H331.4V151.8H339.3V152.7H347.1V153.6H355V153.9H362.9V153.8H370.7V153.6H378.6V156.5H386.4V157.2H394.3V157.2H402.2V161H410V161.7H417.9V165.2H425.7V166.8H433.6V167.3H441.5V167.3H449.3"/>
-<text class="t strong" x="260.7" y="18">Monte Carlo</text>
-<text class="t" x="260.7" y="37">13 breaches in 24 days</text>
-<line class="grid" x1="471.3" y1="46" x2="660" y2="46"/>
-<line class="grid" x1="471.3" y1="92" x2="660" y2="92"/>
-<line class="grid" x1="471.3" y1="184" x2="660" y2="184"/>
-<line class="grid" x1="471.3" y1="230" x2="660" y2="230"/>
-<line class="grid" x1="471.3" y1="276" x2="660" y2="276"/>
-<rect class="mark" x="472.3" y="137.1" width="5.9" height="0.9"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
-<rect class="mark" x="480.2" y="128.3" width="5.9" height="9.7"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="488.1" y="138" width="5.9" height="5.5"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
-<rect class="breach" x="495.9" y="138" width="5.9" height="14.2"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
-<rect class="breach" x="503.8" y="138" width="5.9" height="36.6"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="511.6" y="138" width="5.9" height="28.7"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
-<rect class="mark" x="519.5" y="138" width="5.9" height="0.8"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
-<rect class="mark" x="527.4" y="138" width="5.9" height="45.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
-<rect class="mark" x="535.2" y="138" width="5.9" height="0.8"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
-<rect class="mark" x="543.1" y="95.2" width="5.9" height="42.8"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
-<rect class="mark" x="550.9" y="138" width="5.9" height="27"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
-<rect class="mark" x="558.8" y="99.3" width="5.9" height="38.7"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
-<rect class="breach" x="566.7" y="138" width="5.9" height="32.5"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
-<rect class="mark" x="574.5" y="138" width="5.9" height="17.4"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
-<rect class="breach" x="582.4" y="138" width="5.9" height="76"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
-<rect class="mark" x="590.2" y="89.8" width="5.9" height="48.2"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
-<rect class="mark" x="598.1" y="138" width="5.9" height="45.3"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
-<rect class="breach" x="606" y="138" width="5.9" height="96.1"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
-<rect class="mark" x="613.8" y="54.5" width="5.9" height="83.5"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
-<rect class="breach" x="621.7" y="138" width="5.9" height="126.6"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
-<rect class="mark" x="629.6" y="86.8" width="5.9" height="51.2"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
-<rect class="mark" x="637.4" y="138" width="5.9" height="55.7"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
-<rect class="mark" x="645.3" y="119.5" width="5.9" height="18.5"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
-<rect class="mark" x="653.1" y="138" width="5.9" height="37.8"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
-<line class="axis" x1="471.3" y1="138" x2="660" y2="138"/>
-<path class="threshold" d="M471.3 152.8H479.2V151.2H487.1V151.7H494.9V150.9H502.8V153.7H510.6V190.5H518.5V199.7H526.4V197.9H534.2V205.1H542.1V198.3H549.9V180.8H557.8V178H565.7V164.2H573.5V176.8H581.4V180.4H589.2V201.5H597.1V187.1H605V203.7H612.8V209.3H620.7V195.3H628.6V208.5H636.4V198.1H644.3V205.5H652.1V202.1H660"/>
-<text class="t strong" x="471.3" y="18">LSTM</text>
-<text class="t" x="471.3" y="37">6 breaches in 24 days</text>
+    <dl class="kpis" aria-label="LSTM VaR key results">
+      <div class="kpi"><dt>LSTM breaches</dt><dd>6 / 24</dd></div>
+      <div class="kpi"><dt>Historical &amp; MC</dt><dd>13 / 24</dd></div>
+      <div class="kpi"><dt>Expected at 95%</dt><dd>~1.2</dd></div>
+      <div class="kpi"><dt>US equity names</dt><dd>435</dd></div>
+      
+    </dl>
+    <p class="finding">Over the 24 trading days from 18 February to 20 March 2020, all three estimators broke. On the market-cap portfolio, losses breached the historical and Monte Carlo limits on 13 days, and the LSTM limit on 6 (about 1 expected). The LSTM adapted overnight after the first sharp drop, though breach counts ranged from 4 to 11 across the seven portfolios and wider limits carry a capital cost left unmeasured here.</p>
+    <div class="chart-frame">
+      <figure class="chart chart-var-methods"><svg class="at-m" viewBox="0 0 660 308" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
+<rect class="mark" x="48" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="61" y="15.5">Within limit</text>
+<rect class="breach" x="144" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="157" y="15.5">Breach</text>
+<line class="threshold" x1="216" y1="11.5" x2="230" y2="11.5"/>
+<text class="t small quiet" x="234" y="15.5">95% VaR</text>
+<text class="t small quiet" x="652" y="15.5" text-anchor="end">Expected: ~1 breach in 24 days</text>
+<line class="grid" x1="48" y1="74" x2="234.7" y2="74"/>
+<text class="t quiet small" x="41" y="78.5" text-anchor="end">+10%</text>
+<line class="grid" x1="48" y1="116" x2="234.7" y2="116"/>
+<text class="t quiet small" x="41" y="120.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="41" y="162.5" text-anchor="end">0%</text>
+<line class="grid" x1="48" y1="200" x2="234.7" y2="200"/>
+<text class="t quiet small" x="41" y="204.5" text-anchor="end">−5%</text>
+<line class="grid" x1="48" y1="242" x2="234.7" y2="242"/>
+<text class="t quiet small" x="41" y="246.5" text-anchor="end">−10%</text>
+<line class="grid" x1="48" y1="284" x2="234.7" y2="284"/>
+<text class="t quiet small" x="41" y="288.5" text-anchor="end">−15%</text>
+<rect class="mark" x="49" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="56.8" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="64.6" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="72.3" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="80.1" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
+<rect class="breach" x="87.9" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="95.7" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="103.4" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="111.2" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
+<rect class="mark" x="119" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="126.8" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="134.6" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
+<rect class="breach" x="142.3" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="150.1" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="157.9" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="165.7" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="173.4" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="181.2" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="189" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
+<rect class="breach" x="196.8" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="204.6" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
+<rect class="breach" x="212.3" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="220.1" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
+<rect class="breach" x="227.9" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
+<line class="axis" x1="48" y1="158" x2="234.7" y2="158"/>
+<path class="threshold" d="M48 170H55.8V170H63.6V170H71.3V170H79.1V170.3H86.9V170.6H94.7V170.8H102.4V170.8H110.2V170.9H118V170.9H125.8V170.9H133.6V171.3H141.3V171.3H149.1V171.5H156.9V171.8H164.7V172H172.4V172H180.2V172.2H188V172.3H195.8V172.3H203.6V172.4H211.3V172.4H219.1V172.6H226.9V172.6H234.7"/>
+<text class="t strong" x="48" y="49">Historical (4 yr)</text>
+<text class="t strong small breach-text" x="48" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="48" y="300">18 Feb</text>
+<text class="t quiet small" x="234.7" y="300" text-anchor="end">20 Mar</text>
+<line class="grid" x1="256.7" y1="74" x2="443.3" y2="74"/>
+<line class="grid" x1="256.7" y1="116" x2="443.3" y2="116"/>
+<line class="grid" x1="256.7" y1="200" x2="443.3" y2="200"/>
+<line class="grid" x1="256.7" y1="242" x2="443.3" y2="242"/>
+<line class="grid" x1="256.7" y1="284" x2="443.3" y2="284"/>
+<rect class="mark" x="257.7" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="265.4" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
+<rect class="mark" x="273.2" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="281" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
+<rect class="breach" x="288.8" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
+<rect class="breach" x="296.6" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
+<rect class="mark" x="304.3" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="312.1" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="319.9" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
+<rect class="mark" x="327.7" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="335.4" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="343.2" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="351" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="358.8" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="366.6" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="374.3" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
+<rect class="breach" x="382.1" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
+<rect class="breach" x="389.9" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
+<rect class="mark" x="397.7" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
+<rect class="breach" x="405.4" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
+<rect class="mark" x="413.2" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
+<rect class="breach" x="421" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
+<rect class="mark" x="428.8" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
+<rect class="breach" x="436.6" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
+<line class="axis" x1="256.7" y1="158" x2="443.3" y2="158"/>
+<path class="threshold" d="M256.7 169.5H264.4V169.2H272.2V169.5H280V168.3H287.8V169.1H295.6V169.5H303.3V170.4H311.1V170.4H318.9V171.1H326.7V170.6H334.4V171.4H342.2V172.2H350V172.5H357.8V172.4H365.6V172.2H373.3V174.9H381.1V175.6H388.9V175.6H396.7V179H404.4V179.6H412.2V182.8H420V184.3H427.8V184.7H435.6V184.7H443.3"/>
+<text class="t strong" x="256.7" y="49">Monte Carlo (1 yr)</text>
+<text class="t strong small breach-text" x="256.7" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="256.7" y="300">18 Feb</text>
+<text class="t quiet small" x="443.3" y="300" text-anchor="end">20 Mar</text>
+<line class="grid" x1="465.3" y1="74" x2="652" y2="74"/>
+<line class="grid" x1="465.3" y1="116" x2="652" y2="116"/>
+<line class="grid" x1="465.3" y1="200" x2="652" y2="200"/>
+<line class="grid" x1="465.3" y1="242" x2="652" y2="242"/>
+<line class="grid" x1="465.3" y1="284" x2="652" y2="284"/>
+<rect class="mark" x="466.3" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
+<rect class="mark" x="474.1" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="481.9" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
+<rect class="breach" x="489.7" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="497.4" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="505.2" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
+<rect class="mark" x="513" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
+<rect class="mark" x="520.8" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
+<rect class="mark" x="528.6" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="536.3" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
+<rect class="mark" x="544.1" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
+<rect class="mark" x="551.9" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
+<rect class="breach" x="559.7" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
+<rect class="mark" x="567.4" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
+<rect class="breach" x="575.2" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
+<rect class="mark" x="583" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
+<rect class="mark" x="590.8" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
+<rect class="breach" x="598.6" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
+<rect class="mark" x="606.3" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
+<rect class="breach" x="614.1" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
+<rect class="mark" x="621.9" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
+<rect class="mark" x="629.7" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
+<rect class="mark" x="637.4" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="645.2" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
+<line class="axis" x1="465.3" y1="158" x2="652" y2="158"/>
+<path class="threshold" d="M465.3 171.5H473.1V170.1H480.9V170.5H488.7V169.8H496.4V172.3H504.2V206H512V214.3H519.8V212.7H527.6V219.3H535.3V213.1H543.1V197.1H550.9V194.5H558.7V181.9H566.4V193.4H574.2V196.8H582V216H589.8V202.9H597.6V218H605.3V223.1H613.1V210.3H620.9V222.4H628.7V212.9H636.4V219.6H644.2V216.5H652"/>
+<text class="t strong" x="465.3" y="49">LSTM (252 day)</text>
+<text class="t strong small accent-text" x="465.3" y="66">6 of 24 days breached</text>
+<text class="t quiet small" x="465.3" y="300">18 Feb</text>
+<text class="t quiet small" x="652" y="300" text-anchor="end">20 Mar</text>
 </svg>
-<svg class="at-s" viewBox="0 0 350 624" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
-<line class="grid" x1="50" y1="46" x2="350" y2="46"/>
-<text class="t quiet" x="44" y="50.5" text-anchor="end">+10%</text>
-<line class="grid" x1="50" y1="76" x2="350" y2="76"/>
-<text class="t quiet" x="44" y="80.5" text-anchor="end">+5%</text>
-<text class="t quiet" x="44" y="110.5" text-anchor="end">0%</text>
-<line class="grid" x1="50" y1="136" x2="350" y2="136"/>
-<text class="t quiet" x="44" y="140.5" text-anchor="end">−5%</text>
-<line class="grid" x1="50" y1="166" x2="350" y2="166"/>
-<text class="t quiet" x="44" y="170.5" text-anchor="end">−10%</text>
-<line class="grid" x1="50" y1="196" x2="350" y2="196"/>
-<text class="t quiet" x="44" y="200.5" text-anchor="end">−15%</text>
-<rect class="mark" x="51" y="105.4" width="10.5" height="0.8"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="63.5" y="99.7" width="10.5" height="6.3"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="76" y="106" width="10.5" height="3.6"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
-<rect class="breach" x="88.5" y="106" width="10.5" height="9.3"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
-<rect class="breach" x="101" y="106" width="10.5" height="23.9"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
-<rect class="breach" x="113.5" y="106" width="10.5" height="18.7"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="126" y="106" width="10.5" height="0.8"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
-<rect class="breach" x="138.5" y="106" width="10.5" height="29.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="151" y="106" width="10.5" height="0.8"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
-<rect class="mark" x="163.5" y="78.1" width="10.5" height="27.9"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
-<rect class="breach" x="176" y="106" width="10.5" height="17.6"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="188.5" y="80.8" width="10.5" height="25.2"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
-<rect class="breach" x="201" y="106" width="10.5" height="21.2"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
-<rect class="breach" x="213.5" y="106" width="10.5" height="11.4"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
-<rect class="breach" x="226" y="106" width="10.5" height="49.6"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
-<rect class="mark" x="238.5" y="74.6" width="10.5" height="31.4"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
-<rect class="breach" x="251" y="106" width="10.5" height="29.6"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="263.5" y="106" width="10.5" height="62.7"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="276" y="51.5" width="10.5" height="54.5"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
-<rect class="breach" x="288.5" y="106" width="10.5" height="82.5"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="301" y="72.6" width="10.5" height="33.4"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
-<rect class="breach" x="313.5" y="106" width="10.5" height="36.3"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="326" y="93.9" width="10.5" height="12.1"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
-<rect class="breach" x="338.5" y="106" width="10.5" height="24.6"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
-<line class="axis" x1="50" y1="106" x2="350" y2="106"/>
-<path class="threshold" d="M50 114.6H62.5V114.6H75V114.6H87.5V114.6H100V114.8H112.5V115H125V115.2H137.5V115.2H150V115.2H162.5V115.2H175V115.2H187.5V115.5H200V115.5H212.5V115.6H225V115.9H237.5V116H250V116H262.5V116.1H275V116.2H287.5V116.2H300V116.3H312.5V116.3H325V116.4H337.5V116.4H350"/>
-<text class="t strong" x="50" y="18">Historical</text>
-<text class="t" x="50" y="37">13 breaches in 24 days</text>
-<line class="grid" x1="50" y1="256" x2="350" y2="256"/>
-<text class="t quiet" x="44" y="260.5" text-anchor="end">+10%</text>
-<line class="grid" x1="50" y1="286" x2="350" y2="286"/>
-<text class="t quiet" x="44" y="290.5" text-anchor="end">+5%</text>
-<text class="t quiet" x="44" y="320.5" text-anchor="end">0%</text>
-<line class="grid" x1="50" y1="346" x2="350" y2="346"/>
-<text class="t quiet" x="44" y="350.5" text-anchor="end">−5%</text>
-<line class="grid" x1="50" y1="376" x2="350" y2="376"/>
-<text class="t quiet" x="44" y="380.5" text-anchor="end">−10%</text>
-<line class="grid" x1="50" y1="406" x2="350" y2="406"/>
-<text class="t quiet" x="44" y="410.5" text-anchor="end">−15%</text>
-<rect class="mark" x="51" y="315.4" width="10.5" height="0.8"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="63.5" y="309.7" width="10.5" height="6.3"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
-<rect class="mark" x="76" y="316" width="10.5" height="3.6"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
-<rect class="breach" x="88.5" y="316" width="10.5" height="9.3"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
-<rect class="breach" x="101" y="316" width="10.5" height="23.9"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
-<rect class="breach" x="113.5" y="316" width="10.5" height="18.7"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
-<rect class="mark" x="126" y="316" width="10.5" height="0.8"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
-<rect class="breach" x="138.5" y="316" width="10.5" height="29.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
-<rect class="mark" x="151" y="316" width="10.5" height="0.8"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
-<rect class="mark" x="163.5" y="288.1" width="10.5" height="27.9"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
-<rect class="breach" x="176" y="316" width="10.5" height="17.6"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
-<rect class="mark" x="188.5" y="290.8" width="10.5" height="25.2"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
-<rect class="breach" x="201" y="316" width="10.5" height="21.2"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="213.5" y="316" width="10.5" height="11.4"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
-<rect class="breach" x="226" y="316" width="10.5" height="49.6"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="238.5" y="284.6" width="10.5" height="31.4"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
-<rect class="breach" x="251" y="316" width="10.5" height="29.6"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
-<rect class="breach" x="263.5" y="316" width="10.5" height="62.7"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
-<rect class="mark" x="276" y="261.5" width="10.5" height="54.5"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
-<rect class="breach" x="288.5" y="316" width="10.5" height="82.5"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
-<rect class="mark" x="301" y="282.6" width="10.5" height="33.4"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
-<rect class="breach" x="313.5" y="316" width="10.5" height="36.3"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
-<rect class="mark" x="326" y="303.9" width="10.5" height="12.1"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
-<rect class="breach" x="338.5" y="316" width="10.5" height="24.6"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
-<line class="axis" x1="50" y1="316" x2="350" y2="316"/>
-<path class="threshold" d="M50 324.2H62.5V324H75V324.2H87.5V323.4H100V323.9H112.5V324.2H125V324.9H137.5V324.8H150V325.4H162.5V325H175V325.6H187.5V326.2H200V326.4H212.5V326.3H225V326.2H237.5V328H250V328.5H262.5V328.5H275V331H287.5V331.5H300V333.7H312.5V334.8H325V335.1H337.5V335.1H350"/>
-<text class="t strong" x="50" y="228">Monte Carlo</text>
-<text class="t" x="50" y="247">13 breaches in 24 days</text>
-<line class="grid" x1="50" y1="466" x2="350" y2="466"/>
-<text class="t quiet" x="44" y="470.5" text-anchor="end">+10%</text>
-<line class="grid" x1="50" y1="496" x2="350" y2="496"/>
-<text class="t quiet" x="44" y="500.5" text-anchor="end">+5%</text>
-<text class="t quiet" x="44" y="530.5" text-anchor="end">0%</text>
-<line class="grid" x1="50" y1="556" x2="350" y2="556"/>
-<text class="t quiet" x="44" y="560.5" text-anchor="end">−5%</text>
-<line class="grid" x1="50" y1="586" x2="350" y2="586"/>
-<text class="t quiet" x="44" y="590.5" text-anchor="end">−10%</text>
-<line class="grid" x1="50" y1="616" x2="350" y2="616"/>
-<text class="t quiet" x="44" y="620.5" text-anchor="end">−15%</text>
-<rect class="mark" x="51" y="525.4" width="10.5" height="0.8"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
-<rect class="mark" x="63.5" y="519.7" width="10.5" height="6.3"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
-<rect class="mark" x="76" y="526" width="10.5" height="3.6"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
-<rect class="breach" x="88.5" y="526" width="10.5" height="9.3"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
-<rect class="breach" x="101" y="526" width="10.5" height="23.9"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
-<rect class="mark" x="113.5" y="526" width="10.5" height="18.7"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
-<rect class="mark" x="126" y="526" width="10.5" height="0.8"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
-<rect class="mark" x="138.5" y="526" width="10.5" height="29.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
-<rect class="mark" x="151" y="526" width="10.5" height="0.8"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
-<rect class="mark" x="163.5" y="498.1" width="10.5" height="27.9"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
-<rect class="mark" x="176" y="526" width="10.5" height="17.6"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
-<rect class="mark" x="188.5" y="500.8" width="10.5" height="25.2"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
-<rect class="breach" x="201" y="526" width="10.5" height="21.2"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
-<rect class="mark" x="213.5" y="526" width="10.5" height="11.4"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
-<rect class="breach" x="226" y="526" width="10.5" height="49.6"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
-<rect class="mark" x="238.5" y="494.6" width="10.5" height="31.4"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
-<rect class="mark" x="251" y="526" width="10.5" height="29.6"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
-<rect class="breach" x="263.5" y="526" width="10.5" height="62.7"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
-<rect class="mark" x="276" y="471.5" width="10.5" height="54.5"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
-<rect class="breach" x="288.5" y="526" width="10.5" height="82.5"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
-<rect class="mark" x="301" y="492.6" width="10.5" height="33.4"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
-<rect class="mark" x="313.5" y="526" width="10.5" height="36.3"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
-<rect class="mark" x="326" y="513.9" width="10.5" height="12.1"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
-<rect class="mark" x="338.5" y="526" width="10.5" height="24.6"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
-<line class="axis" x1="50" y1="526" x2="350" y2="526"/>
-<path class="threshold" d="M50 535.6H62.5V534.6H75V534.9H87.5V534.4H100V536.2H112.5V560.3H125V566.2H137.5V565H150V569.8H162.5V565.3H175V553.9H187.5V552.1H200V543.1H212.5V551.3H225V553.7H237.5V567.4H250V558H262.5V568.9H275V572.5H287.5V563.4H300V572H312.5V565.2H325V570H337.5V567.8H350"/>
-<text class="t strong" x="50" y="438">LSTM</text>
-<text class="t" x="50" y="457">6 breaches in 24 days</text>
-</svg><figcaption>Daily log returns on the same 24 days, against each method’s limit. Red days went past it.</figcaption></figure>
-    <p class="when">Methods and tools: PyTorch, LSTM forecasting, Monte Carlo simulation, PCA portfolios, rolling backtests.</p>
+<svg class="at-s" viewBox="0 0 350 670" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
+<rect class="mark" x="46" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="59" y="15.5">Within limit</text>
+<rect class="breach" x="138" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="151" y="15.5">Breach</text>
+<line class="threshold" x1="204" y1="11.5" x2="218" y2="11.5"/>
+<text class="t small quiet" x="222" y="15.5">95% VaR</text>
+<line class="grid" x1="46" y1="74" x2="344" y2="74"/>
+<text class="t quiet small" x="39" y="78.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="102" x2="344" y2="102"/>
+<text class="t quiet small" x="39" y="106.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="134.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="158" x2="344" y2="158"/>
+<text class="t quiet small" x="39" y="162.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="186" x2="344" y2="186"/>
+<text class="t quiet small" x="39" y="190.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="214" x2="344" y2="214"/>
+<text class="t quiet small" x="39" y="218.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="129.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="59.4" y="124.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="71.8" y="130" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="84.2" y="130" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="96.7" y="130" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
+<rect class="breach" x="109.1" y="130" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="121.5" y="130" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="133.9" y="130" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="146.3" y="130" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
+<rect class="mark" x="158.8" y="104" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="171.2" y="130" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="183.6" y="106.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
+<rect class="breach" x="196" y="130" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="208.4" y="130" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="220.8" y="130" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="233.2" y="100.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="245.7" y="130" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="258.1" y="130" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="270.5" y="79.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
+<rect class="breach" x="282.9" y="130" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="295.3" y="98.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
+<rect class="breach" x="307.8" y="130" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="320.2" y="118.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
+<rect class="breach" x="332.6" y="130" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
+<line class="axis" x1="46" y1="130" x2="344" y2="130"/>
+<path class="threshold" d="M46 138H58.4V138H70.8V138H83.2V138H95.7V138.2H108.1V138.4H120.5V138.6H132.9V138.6H145.3V138.6H157.7V138.6H170.2V138.6H182.6V138.8H195V138.8H207.4V139H219.8V139.2H232.2V139.4H244.7V139.4H257.1V139.5H269.5V139.5H281.9V139.5H294.3V139.6H306.8V139.6H319.2V139.7H331.6V139.7H344"/>
+<text class="t strong" x="46" y="49">Historical (4 yr)</text>
+<text class="t strong small breach-text" x="46" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="46" y="230">18 Feb</text>
+<text class="t quiet small" x="344" y="230" text-anchor="end">20 Mar</text>
+<line class="grid" x1="46" y1="290" x2="344" y2="290"/>
+<text class="t quiet small" x="39" y="294.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="318" x2="344" y2="318"/>
+<text class="t quiet small" x="39" y="322.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="350.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="374" x2="344" y2="374"/>
+<text class="t quiet small" x="39" y="378.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="402" x2="344" y2="402"/>
+<text class="t quiet small" x="39" y="406.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="430" x2="344" y2="430"/>
+<text class="t quiet small" x="39" y="434.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="345.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="59.4" y="340.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
+<rect class="mark" x="71.8" y="346" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="84.2" y="346" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
+<rect class="breach" x="96.7" y="346" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
+<rect class="breach" x="109.1" y="346" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
+<rect class="mark" x="121.5" y="346" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="133.9" y="346" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="146.3" y="346" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
+<rect class="mark" x="158.8" y="320" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="171.2" y="346" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="183.6" y="322.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="196" y="346" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="208.4" y="346" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="220.8" y="346" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="233.2" y="316.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
+<rect class="breach" x="245.7" y="346" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
+<rect class="breach" x="258.1" y="346" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
+<rect class="mark" x="270.5" y="295.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
+<rect class="breach" x="282.9" y="346" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
+<rect class="mark" x="295.3" y="314.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
+<rect class="breach" x="307.8" y="346" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
+<rect class="mark" x="320.2" y="334.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
+<rect class="breach" x="332.6" y="346" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
+<line class="axis" x1="46" y1="346" x2="344" y2="346"/>
+<path class="threshold" d="M46 353.7H58.4V353.5H70.8V353.7H83.2V352.9H95.7V353.4H108.1V353.7H120.5V354.3H132.9V354.3H145.3V354.8H157.7V354.4H170.2V354.9H182.6V355.5H195V355.7H207.4V355.6H219.8V355.5H232.2V357.2H244.7V357.7H257.1V357.7H269.5V360H281.9V360.4H294.3V362.5H306.8V363.5H319.2V363.8H331.6V363.8H344"/>
+<text class="t strong" x="46" y="265">Monte Carlo (1 yr)</text>
+<text class="t strong small breach-text" x="46" y="282">13 of 24 days breached</text>
+<text class="t quiet small" x="46" y="446">18 Feb</text>
+<text class="t quiet small" x="344" y="446" text-anchor="end">20 Mar</text>
+<line class="grid" x1="46" y1="506" x2="344" y2="506"/>
+<text class="t quiet small" x="39" y="510.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="534" x2="344" y2="534"/>
+<text class="t quiet small" x="39" y="538.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="566.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="590" x2="344" y2="590"/>
+<text class="t quiet small" x="39" y="594.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="618" x2="344" y2="618"/>
+<text class="t quiet small" x="39" y="622.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="646" x2="344" y2="646"/>
+<text class="t quiet small" x="39" y="650.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="561.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
+<rect class="mark" x="59.4" y="556.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="71.8" y="562" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
+<rect class="breach" x="84.2" y="562" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="96.7" y="562" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="109.1" y="562" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
+<rect class="mark" x="121.5" y="562" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
+<rect class="mark" x="133.9" y="562" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
+<rect class="mark" x="146.3" y="562" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="158.8" y="536" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
+<rect class="mark" x="171.2" y="562" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
+<rect class="mark" x="183.6" y="538.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
+<rect class="breach" x="196" y="562" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
+<rect class="mark" x="208.4" y="562" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
+<rect class="breach" x="220.8" y="562" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
+<rect class="mark" x="233.2" y="532.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
+<rect class="mark" x="245.7" y="562" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
+<rect class="breach" x="258.1" y="562" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
+<rect class="mark" x="270.5" y="511.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
+<rect class="breach" x="282.9" y="562" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
+<rect class="mark" x="295.3" y="530.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
+<rect class="mark" x="307.8" y="562" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
+<rect class="mark" x="320.2" y="550.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="332.6" y="562" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
+<line class="axis" x1="46" y1="562" x2="344" y2="562"/>
+<path class="threshold" d="M46 571H58.4V570.1H70.8V570.3H83.2V569.8H95.7V571.6H108.1V594H120.5V599.5H132.9V598.4H145.3V602.9H157.7V598.7H170.2V588H182.6V586.4H195V577.9H207.4V585.6H219.8V587.8H232.2V600.7H244.7V591.9H257.1V602H269.5V605.4H281.9V596.9H294.3V604.9H306.8V598.6H319.2V603.1H331.6V601H344"/>
+<text class="t strong" x="46" y="481">LSTM (252 day)</text>
+<text class="t strong small accent-text" x="46" y="498">6 of 24 days breached</text>
+<text class="t quiet small" x="46" y="662">18 Feb</text>
+<text class="t quiet small" x="344" y="662" text-anchor="end">20 Mar</text>
+</svg><figcaption>Daily log returns across the same 24 crisis days against each model’s one-day 95% VaR limit. Crimson bars mark breaches.</figcaption></figure>
+    </div>
+    <ul class="tags" aria-label="Methods and tools">
+      <li>PyTorch</li><li>two-layer LSTM</li><li>Monte Carlo simulation</li><li>PCA portfolios</li><li>rolling VaR and ES backtests</li>
+    </ul>
   </div>
 </section>
 <section class="wrap project" id="hedonic-forecast" aria-labelledby="hedonic-forecast-heading">
   <div class="project-text">
     <h2 id="hedonic-forecast-heading">Hedonic Forecast</h2>
     <p class="when">Team of four, Georgia Tech, 2025</p>
-    <p>Japan’s official home price index arrives about three months late and covers only broad regions. Our team turned 485,093 government records of property sales into next-quarter price forecasts for Tokyo’s 23 wards and Sendai, with a dashboard that shows which inputs drove the forecasts.</p>
+    <p>Japan’s official home price index lags by roughly three months and stops at broad regional aggregates. Our team converted 485,093 MLIT transaction records into next-quarter price forecasts across Tokyo’s 23 wards and Sendai, paired with a Streamlit dashboard and SHAP feature attributions.</p>
     
-    <p class="links"><a href="https://github.com/ignitesplash101/Project/blob/main/Project_Final_Report__CSE_6242___Fall_2025.pdf">Report (PDF)</a> <a href="https://github.com/ignitesplash101/Project">Code</a></p>
+    
+    <div class="links">
+      <a class="btn btn-subtle" href="https://github.com/ignitesplash101/Project/blob/main/Project_Final_Report__CSE_6242___Fall_2025.pdf">Report (PDF)</a><a class="btn btn-subtle" href="https://github.com/ignitesplash101/Project">Code</a>
+    </div>
   </div>
   <div class="project-result">
-    <p class="finding">The simplest model won for whole wards. For 250 m grid squares, random forest cut the average error from ¥83,896 to ¥22,620 per square metre compared with linear regression. The LSTM won neither.</p>
-    <figure class="chart chart-housing"><svg class="at-m" viewBox="0 0 660 170" role="img" aria-label="Average error of four models on 2022 to 2025 prices, in yen per square metre. By ward: linear regression 18,595, LSTM 41,101, random forest 44,302, LightGBM 48,039. By 250 metre square: random forest 22,620, LightGBM 27,702, linear regression 83,896, LSTM 103,143.">
-<text class="t strong" x="0" y="16">Whole wards</text>
-<text class="t strong" x="0" y="48">Linear regression</text>
-<path class="mark best" d="M122 34H138.7q4 0 4 4V48q0 4 -4 4H122Z"><title>Linear regression: ¥18,595</title></path>
-<text class="t strong" x="150.7" y="48">¥18,595</text>
-<text class="t" x="0" y="82">LSTM</text>
-<path class="mark" d="M122 68H163.8q4 0 4 4V82q0 4 -4 4H122Z"><title>LSTM: ¥41,101</title></path>
-<text class="t" x="175.8" y="82">¥41,101</text>
-<text class="t" x="0" y="116">Random forest</text>
-<path class="mark" d="M122 102H167.4q4 0 4 4V116q0 4 -4 4H122Z"><title>Random forest: ¥44,302</title></path>
-<text class="t" x="179.4" y="116">¥44,302</text>
-<text class="t" x="0" y="150">LightGBM</text>
-<path class="mark" d="M122 136H171.6q4 0 4 4V150q0 4 -4 4H122Z"><title>LightGBM: ¥48,039</title></path>
-<text class="t" x="183.6" y="150">¥48,039</text>
-<line class="axis" x1="122" y1="29" x2="122" y2="161"/>
-<text class="t strong" x="347" y="16">250 m grid squares</text>
-<text class="t strong" x="347" y="48">Random forest</text>
-<path class="mark best" d="M469 34H490.2q4 0 4 4V48q0 4 -4 4H469Z"><title>Random forest: ¥22,620</title></path>
-<text class="t strong" x="502.2" y="48">¥22,620</text>
-<text class="t" x="347" y="82">LightGBM</text>
-<path class="mark" d="M469 68H495.9q4 0 4 4V82q0 4 -4 4H469Z"><title>LightGBM: ¥27,702</title></path>
-<text class="t" x="507.9" y="82">¥27,702</text>
-<text class="t" x="347" y="116">Linear regression</text>
-<path class="mark" d="M469 102H558.5q4 0 4 4V116q0 4 -4 4H469Z"><title>Linear regression: ¥83,896</title></path>
-<text class="t" x="570.5" y="116">¥83,896</text>
-<text class="t" x="347" y="150">LSTM</text>
-<path class="mark" d="M469 136H580q4 0 4 4V150q0 4 -4 4H469Z"><title>LSTM: ¥103,143</title></path>
-<text class="t" x="592" y="150">¥103,143</text>
-<line class="axis" x1="469" y1="29" x2="469" y2="161"/>
+    <dl class="kpis" aria-label="Hedonic Forecast key results">
+      <div class="kpi"><dt>MLIT transactions</dt><dd>485,093</dd></div>
+      <div class="kpi"><dt>Best ward MAE</dt><dd>¥18,595/m²</dd></div>
+      <div class="kpi"><dt>Best 250 m MAE</dt><dd>¥22,620/m²</dd></div>
+      <div class="kpi"><dt>Cut vs linear (250 m)</dt><dd>−73%</dd></div>
+      
+    </dl>
+    <p class="finding">Spatial scale flipped the winning model. For whole wards, plain linear regression held the lowest average error (¥18,595/m²). At 250 m grid squares, local nonlinearity broke linear regression: random forest cut average error from ¥83,896 to ¥22,620/m² (73% lower), with LightGBM close behind. The LSTM won at neither scale.</p>
+    <div class="chart-frame">
+      <figure class="chart chart-housing"><svg class="at-m" viewBox="0 0 660 382" role="img" aria-label="Average error of four models on 2022 to 2025 property prices in Tokyo’s 23 wards and Sendai, in yen per square metre on a shared scale. By whole ward: linear regression ¥18,595, LSTM ¥41,101, random forest ¥44,302, LightGBM ¥48,039. By 250 metre grid square: random forest ¥22,620, LightGBM ¥27,702, linear regression ¥83,896, LSTM ¥103,143.">
+<text class="t quiet small" x="0" y="14">MAE per m²</text>
+<line class="axis" x1="132" y1="22" x2="132" y2="376"/>
+<text class="t quiet small" x="132" y="14">¥0</text>
+<line class="grid" x1="238.7" y1="22" x2="238.7" y2="376"/>
+<text class="t quiet small" x="238.7" y="14" text-anchor="middle">¥25k</text>
+<line class="grid" x1="345.3" y1="22" x2="345.3" y2="376"/>
+<text class="t quiet small" x="345.3" y="14" text-anchor="middle">¥50k</text>
+<line class="grid" x1="452" y1="22" x2="452" y2="376"/>
+<text class="t quiet small" x="452" y="14" text-anchor="middle">¥75k</text>
+<line class="grid" x1="558.7" y1="22" x2="558.7" y2="376"/>
+<text class="t quiet small" x="558.7" y="14" text-anchor="middle">¥100k</text>
+<text class="t strong" x="0" y="43">Whole wards</text>
+<text class="t strong small" x="0" y="71">Linear regression</text>
+<path class="mark best" d="M132 58H208.3q3 0 3 3V73q0 3 -3 3H132Z"><title>Whole wards, Linear regression: ¥18,595/m²</title></path>
+<text class="t strong small accent-text" x="218.3" y="71">¥18,595</text>
+<text class="t small" x="0" y="103">LSTM</text>
+<path class="mark" d="M132 90H304.4q3 0 3 3V105q0 3 -3 3H132Z"><title>Whole wards, LSTM: ¥41,101/m²</title></path>
+<text class="t quiet small" x="314.4" y="103">¥41,101</text>
+<text class="t small" x="0" y="135">Random forest</text>
+<path class="mark" d="M132 122H318q3 0 3 3V137q0 3 -3 3H132Z"><title>Whole wards, Random forest: ¥44,302/m²</title></path>
+<text class="t quiet small" x="328" y="135">¥44,302</text>
+<text class="t small" x="0" y="167">LightGBM</text>
+<path class="mark" d="M132 154H334q3 0 3 3V169q0 3 -3 3H132Z"><title>Whole wards, LightGBM: ¥48,039/m²</title></path>
+<text class="t quiet small" x="344" y="167">¥48,039</text>
+<line class="axis" x1="132" y1="54" x2="132" y2="176"/>
+<text class="t strong" x="0" y="229">250 m grid squares</text>
+<text class="t strong small" x="0" y="257">Random forest</text>
+<path class="mark best" d="M132 244H225.5q3 0 3 3V259q0 3 -3 3H132Z"><title>250 m grid squares, Random forest: ¥22,620/m²</title></path>
+<text class="t strong small accent-text" x="235.5" y="257">¥22,620</text>
+<text class="t small" x="0" y="289">LightGBM</text>
+<path class="mark" d="M132 276H247.2q3 0 3 3V291q0 3 -3 3H132Z"><title>250 m grid squares, LightGBM: ¥27,702/m²</title></path>
+<text class="t quiet small" x="257.2" y="289">¥27,702</text>
+<text class="t small" x="0" y="321">Linear regression</text>
+<path class="mark" d="M132 308H487q3 0 3 3V323q0 3 -3 3H132Z"><title>250 m grid squares, Linear regression: ¥83,896/m²</title></path>
+<text class="t quiet small" x="497" y="321">¥83,896</text>
+<text class="t small" x="0" y="353">LSTM</text>
+<path class="mark" d="M132 340H569.1q3 0 3 3V355q0 3 -3 3H132Z"><title>250 m grid squares, LSTM: ¥103,143/m²</title></path>
+<text class="t quiet small" x="579.1" y="353">¥103,143</text>
+<line class="axis" x1="132" y1="240" x2="132" y2="362"/>
 </svg>
-<svg class="at-s" viewBox="0 0 350 362" role="img" aria-label="Average error of four models on 2022 to 2025 prices, in yen per square metre. By ward: linear regression 18,595, LSTM 41,101, random forest 44,302, LightGBM 48,039. By 250 metre square: random forest 22,620, LightGBM 27,702, linear regression 83,896, LSTM 103,143.">
-<text class="t strong" x="0" y="16">Whole wards</text>
-<text class="t strong" x="0" y="48">Linear regression</text>
-<path class="mark best" d="M122 34H145.4q4 0 4 4V48q0 4 -4 4H122Z"><title>Linear regression: ¥18,595</title></path>
-<text class="t strong" x="157.4" y="48">¥18,595</text>
-<text class="t" x="0" y="82">LSTM</text>
-<path class="mark" d="M122 68H178.6q4 0 4 4V82q0 4 -4 4H122Z"><title>LSTM: ¥41,101</title></path>
-<text class="t" x="190.6" y="82">¥41,101</text>
-<text class="t" x="0" y="116">Random forest</text>
-<path class="mark" d="M122 102H183.3q4 0 4 4V116q0 4 -4 4H122Z"><title>Random forest: ¥44,302</title></path>
-<text class="t" x="195.3" y="116">¥44,302</text>
-<text class="t" x="0" y="150">LightGBM</text>
-<path class="mark" d="M122 136H188.8q4 0 4 4V150q0 4 -4 4H122Z"><title>LightGBM: ¥48,039</title></path>
-<text class="t" x="200.8" y="150">¥48,039</text>
-<line class="axis" x1="122" y1="29" x2="122" y2="161"/>
-<text class="t strong" x="0" y="208">250 m grid squares</text>
-<text class="t strong" x="0" y="240">Random forest</text>
-<path class="mark best" d="M122 226H151.3q4 0 4 4V240q0 4 -4 4H122Z"><title>Random forest: ¥22,620</title></path>
-<text class="t strong" x="163.3" y="240">¥22,620</text>
-<text class="t" x="0" y="274">LightGBM</text>
-<path class="mark" d="M122 260H158.8q4 0 4 4V274q0 4 -4 4H122Z"><title>LightGBM: ¥27,702</title></path>
-<text class="t" x="170.8" y="274">¥27,702</text>
-<text class="t" x="0" y="308">Linear regression</text>
-<path class="mark" d="M122 294H241.6q4 0 4 4V308q0 4 -4 4H122Z"><title>Linear regression: ¥83,896</title></path>
-<text class="t" x="253.6" y="308">¥83,896</text>
-<text class="t" x="0" y="342">LSTM</text>
-<path class="mark" d="M122 328H270q4 0 4 4V342q0 4 -4 4H122Z"><title>LSTM: ¥103,143</title></path>
-<text class="t" x="282" y="342">¥103,143</text>
-<line class="axis" x1="122" y1="221" x2="122" y2="353"/>
-</svg><figcaption>Average error per square metre on 2022 to 2025 prices. Shorter is better.</figcaption></figure>
-    <p class="when">Methods and tools: scikit-learn, LightGBM, PyTorch, SHAP explanations, Streamlit.</p>
+<svg class="at-s" viewBox="0 0 350 366" role="img" aria-label="Average error of four models on 2022 to 2025 property prices in Tokyo’s 23 wards and Sendai, in yen per square metre on a shared scale. By whole ward: linear regression ¥18,595, LSTM ¥41,101, random forest ¥44,302, LightGBM ¥48,039. By 250 metre grid square: random forest ¥22,620, LightGBM ¥27,702, linear regression ¥83,896, LSTM ¥103,143.">
+<text class="t quiet small" x="0" y="14">MAE per m²</text>
+<line class="axis" x1="114" y1="22" x2="114" y2="360"/>
+<text class="t quiet small" x="114" y="14">¥0</text>
+<line class="grid" x1="192.1" y1="22" x2="192.1" y2="360"/>
+<text class="t quiet small" x="192.1" y="14" text-anchor="middle">¥50k</text>
+<line class="grid" x1="270.2" y1="22" x2="270.2" y2="360"/>
+<text class="t quiet small" x="270.2" y="14" text-anchor="middle">¥100k</text>
+<text class="t strong" x="0" y="43">Whole wards</text>
+<text class="t strong small" x="0" y="71">Linear regression</text>
+<path class="mark best" d="M114 58H140q3 0 3 3V71q0 3 -3 3H114Z"><title>Whole wards, Linear regression: ¥18,595/m²</title></path>
+<text class="t strong small accent-text" x="150" y="71">¥18,595</text>
+<text class="t small" x="0" y="101">LSTM</text>
+<path class="mark" d="M114 88H175.2q3 0 3 3V101q0 3 -3 3H114Z"><title>Whole wards, LSTM: ¥41,101/m²</title></path>
+<text class="t quiet small" x="185.2" y="101">¥41,101</text>
+<text class="t small" x="0" y="131">Random forest</text>
+<path class="mark" d="M114 118H180.2q3 0 3 3V131q0 3 -3 3H114Z"><title>Whole wards, Random forest: ¥44,302/m²</title></path>
+<text class="t quiet small" x="190.2" y="131">¥44,302</text>
+<text class="t small" x="0" y="161">LightGBM</text>
+<path class="mark" d="M114 148H186q3 0 3 3V161q0 3 -3 3H114Z"><title>Whole wards, LightGBM: ¥48,039/m²</title></path>
+<text class="t quiet small" x="196" y="161">¥48,039</text>
+<line class="axis" x1="114" y1="54" x2="114" y2="168"/>
+<text class="t strong" x="0" y="221">250 m grid squares</text>
+<text class="t strong small" x="0" y="249">Random forest</text>
+<path class="mark best" d="M114 236H146.3q3 0 3 3V249q0 3 -3 3H114Z"><title>250 m grid squares, Random forest: ¥22,620/m²</title></path>
+<text class="t strong small accent-text" x="156.3" y="249">¥22,620</text>
+<text class="t small" x="0" y="279">LightGBM</text>
+<path class="mark" d="M114 266H154.3q3 0 3 3V279q0 3 -3 3H114Z"><title>250 m grid squares, LightGBM: ¥27,702/m²</title></path>
+<text class="t quiet small" x="164.3" y="279">¥27,702</text>
+<text class="t small" x="0" y="309">Linear regression</text>
+<path class="mark" d="M114 296H242q3 0 3 3V309q0 3 -3 3H114Z"><title>250 m grid squares, Linear regression: ¥83,896/m²</title></path>
+<text class="t quiet small" x="252" y="309">¥83,896</text>
+<text class="t small" x="0" y="339">LSTM</text>
+<path class="mark" d="M114 326H272.1q3 0 3 3V339q0 3 -3 3H114Z"><title>250 m grid squares, LSTM: ¥103,143/m²</title></path>
+<text class="t quiet small" x="282.1" y="339">¥103,143</text>
+<line class="axis" x1="114" y1="232" x2="114" y2="346"/>
+</svg><figcaption>Mean absolute error per square metre on 2022 to 2025 prices, plotted on one shared horizontal scale. Shorter bars are better.</figcaption></figure>
+    </div>
+    <ul class="tags" aria-label="Methods and tools">
+      <li>scikit-learn</li><li>LightGBM</li><li>PyTorch</li><li>SHAP explanations</li><li>Streamlit</li>
+    </ul>
   </div>
 </section>
 <section class="wrap project" id="vlm-vanguard" aria-labelledby="vlm-vanguard-heading">
   <div class="project-text">
     <h2 id="vlm-vanguard-heading">VLM Vanguard</h2>
     <p class="when">Team project, Georgia Tech, 2025</p>
-    <p>Our team fine-tuned SmolVLM, a family of small vision-language models, to answer questions about charts. We trained on 784 questions about a few hundred charts, using LoRA and QLoRA, which update a small set of added weights instead of the whole model.</p>
+    <p>Our team fine-tuned three sizes of SmolVLM-Instruct (256M, 500M, and 2B) to read charts and answer quantitative questions. Training LoRA and QLoRA adapters on 784 examples from the public ChartLlama subset, we benchmarked how far lightweight tuning could lift small models on 2,500 ChartQA test questions.</p>
     
-    <p class="links"><a href="https://github.com/ignitesplash101/vlm-vanguard">Code and results</a></p>
+    
+    <div class="links">
+      <a class="btn btn-subtle" href="https://github.com/ignitesplash101/vlm-vanguard">Code and results</a>
+    </div>
   </div>
   <div class="project-result">
-    <p class="finding">All three sizes scored higher after QLoRA, and the largest went from 46.0% to 62.6%. The score counts only answers the scorer could read. The tuned models gave far more of those, so before and after don’t cover the same questions.</p>
-    <figure class="chart chart-chartqa"><svg class="at-m" viewBox="0 0 660 102" role="img" aria-label="Average ChartQA score before and after QLoRA fine-tuning, counting only answers the scorer could read. The 256M model went from 19.0% to 44.4%, the 500M model from 41.4% to 50.0% and the 2B model from 46.0% to 62.6%.">
-<text class="t strong" x="0" y="16">256M model</text>
-<text class="t" x="0" y="48">Before</text>
-<path class="mark" d="M56 34H71.9q4 0 4 4V48q0 4 -4 4H56Z"><title>Before: 19.0%</title></path>
-<text class="t" x="83.9" y="48">19.0%</text>
-<text class="t strong" x="0" y="82">After</text>
-<path class="mark best" d="M56 68H98.4q4 0 4 4V82q0 4 -4 4H56Z"><title>After: 44.4%</title></path>
-<text class="t strong" x="110.4" y="82">44.4%</text>
-<line class="axis" x1="56" y1="29" x2="56" y2="93"/>
-<text class="t strong" x="231.3" y="16">500M model</text>
-<text class="t" x="231.3" y="48">Before</text>
-<path class="mark" d="M287.3 34H326.6q4 0 4 4V48q0 4 -4 4H287.3Z"><title>Before: 41.4%</title></path>
-<text class="t" x="338.6" y="48">41.4%</text>
-<text class="t strong" x="231.3" y="82">After</text>
-<path class="mark best" d="M287.3 68H335.6q4 0 4 4V82q0 4 -4 4H287.3Z"><title>After: 50.0%</title></path>
-<text class="t strong" x="347.6" y="82">50.0%</text>
-<line class="axis" x1="287.3" y1="29" x2="287.3" y2="93"/>
-<text class="t strong" x="462.7" y="16">2B model</text>
-<text class="t" x="462.7" y="48">Before</text>
-<path class="mark" d="M518.7 34H562.7q4 0 4 4V48q0 4 -4 4H518.7Z"><title>Before: 46.0%</title></path>
-<text class="t" x="574.7" y="48">46.0%</text>
-<text class="t strong" x="462.7" y="82">After</text>
-<path class="mark best" d="M518.7 68H580q4 0 4 4V82q0 4 -4 4H518.7Z"><title>After: 62.6%</title></path>
-<text class="t strong" x="592" y="82">62.6%</text>
-<line class="axis" x1="518.7" y1="29" x2="518.7" y2="93"/>
+    <dl class="kpis" aria-label="VLM Vanguard key results">
+      <div class="kpi"><dt>2B QLoRA (from 46.0%)</dt><dd>62.6%</dd></div>
+      <div class="kpi"><dt>256M QLoRA (from 19.0%)</dt><dd>44.4%</dd></div>
+      <div class="kpi"><dt>ChartQA test items</dt><dd>2,500</dd></div>
+      <div class="kpi"><dt>Training QA examples</dt><dd>784</dd></div>
+      
+    </dl>
+    <p class="finding">QLoRA raised scores across all three Instruct sizes (2B from 46.0% to 62.6%, 256M from 19.0% to 44.4%), while full fine-tuning degraded the 500M and 2B models to 20.9% and 24.5%. The catch sits in the denominator: the evaluator scores only parseable outputs, and tuning tripled readable answers on 256M (from 619 to 1,993), so before-and-after figures cover different subsets.</p>
+    <div class="chart-frame">
+      <figure class="chart chart-chartqa"><svg class="at-m" viewBox="0 0 660 270" role="img" aria-label="Average ChartQA score before and after QLoRA fine-tuning across three SmolVLM sizes, counting only answers the scorer could read out of 2,500 questions. SmolVLM-256M rose from 19.0% (619 readable) to 44.4% (1,993 readable); SmolVLM-500M rose from 41.4% (1,052) to 50.0% (1,507); SmolVLM-2B rose from 46.0% (1,030) to 62.6% (1,794).">
+<rect class="mark" x="0" y="6" width="10" height="10" rx="1.5"></rect>
+<text class="t small quiet" x="14" y="15">Base Instruct</text>
+<rect class="mark best" x="118" y="6" width="10" height="10" rx="1.5"></rect>
+<text class="t small quiet" x="132" y="15">After QLoRA</text>
+<text class="t small quiet" x="654" y="15" text-anchor="end">Readable answers (of 2,500)</text>
+<line class="axis" x1="112" y1="46" x2="112" y2="264"/>
+<text class="t quiet small" x="112" y="39">0%</text>
+<line class="grid" x1="218.9" y1="46" x2="218.9" y2="264"/>
+<text class="t quiet small" x="218.9" y="39" text-anchor="middle">20%</text>
+<line class="grid" x1="325.7" y1="46" x2="325.7" y2="264"/>
+<text class="t quiet small" x="325.7" y="39" text-anchor="middle">40%</text>
+<line class="grid" x1="432.6" y1="46" x2="432.6" y2="264"/>
+<text class="t quiet small" x="432.6" y="39" text-anchor="middle">60%</text>
+<text class="t strong" x="0" y="74">SmolVLM-256M</text>
+<text class="t quiet small" x="0" y="91">+25.4 pp</text>
+<path class="mark" d="M112 60H210.6q3 0 3 3V70q0 3 -3 3H112Z"><title>SmolVLM-256M before: 19.0% (619 readable)</title></path>
+<text class="t quiet small" x="219.6" y="71">19.0%</text>
+<path class="mark best" d="M112 77H346.4q3 0 3 3V87q0 3 -3 3H112Z"><title>SmolVLM-256M after QLoRA: 44.4% (1,993 readable)</title></path>
+<text class="t strong small accent-text" x="355.4" y="88">44.4%</text>
+<text class="t quiet small" x="654" y="80" text-anchor="end">619 to 1,993</text>
+<line class="grid" x1="0" y1="120" x2="654" y2="120"/>
+<text class="t strong" x="0" y="144">SmolVLM-500M</text>
+<text class="t quiet small" x="0" y="161">+8.6 pp</text>
+<path class="mark" d="M112 130H330.2q3 0 3 3V140q0 3 -3 3H112Z"><title>SmolVLM-500M before: 41.4% (1,052 readable)</title></path>
+<text class="t quiet small" x="339.2" y="141">41.4%</text>
+<path class="mark best" d="M112 147H376.4q3 0 3 3V157q0 3 -3 3H112Z"><title>SmolVLM-500M after QLoRA: 50.0% (1,507 readable)</title></path>
+<text class="t strong small accent-text" x="385.4" y="158">50.0%</text>
+<text class="t quiet small" x="654" y="150" text-anchor="end">1,052 to 1,507</text>
+<line class="grid" x1="0" y1="190" x2="654" y2="190"/>
+<text class="t strong" x="0" y="214">SmolVLM-2B</text>
+<text class="t quiet small" x="0" y="231">+16.5 pp</text>
+<path class="mark" d="M112 200H355q3 0 3 3V210q0 3 -3 3H112Z"><title>SmolVLM-2B before: 46.0% (1,030 readable)</title></path>
+<text class="t quiet small" x="364" y="211">46.0%</text>
+<path class="mark best" d="M112 217H443.4q3 0 3 3V227q0 3 -3 3H112Z"><title>SmolVLM-2B after QLoRA: 62.6% (1,794 readable)</title></path>
+<text class="t strong small accent-text" x="452.4" y="228">62.6%</text>
+<text class="t quiet small" x="654" y="220" text-anchor="end">1,030 to 1,794</text>
 </svg>
-<svg class="at-s" viewBox="0 0 350 350" role="img" aria-label="Average ChartQA score before and after QLoRA fine-tuning, counting only answers the scorer could read. The 256M model went from 19.0% to 44.4%, the 500M model from 41.4% to 50.0% and the 2B model from 46.0% to 62.6%.">
-<text class="t strong" x="0" y="16">256M model</text>
-<text class="t" x="0" y="48">Before</text>
-<path class="mark" d="M56 34H118.3q4 0 4 4V48q0 4 -4 4H56Z"><title>Before: 19.0%</title></path>
-<text class="t" x="130.3" y="48">19.0%</text>
-<text class="t strong" x="0" y="82">After</text>
-<path class="mark best" d="M56 68H206.8q4 0 4 4V82q0 4 -4 4H56Z"><title>After: 44.4%</title></path>
-<text class="t strong" x="218.8" y="82">44.4%</text>
-<line class="axis" x1="56" y1="29" x2="56" y2="93"/>
-<text class="t strong" x="0" y="140">500M model</text>
-<text class="t" x="0" y="172">Before</text>
-<path class="mark" d="M56 158H196.3q4 0 4 4V172q0 4 -4 4H56Z"><title>Before: 41.4%</title></path>
-<text class="t" x="208.3" y="172">41.4%</text>
-<text class="t strong" x="0" y="206">After</text>
-<path class="mark best" d="M56 192H226.3q4 0 4 4V206q0 4 -4 4H56Z"><title>After: 50.0%</title></path>
-<text class="t strong" x="238.3" y="206">50.0%</text>
-<line class="axis" x1="56" y1="153" x2="56" y2="217"/>
-<text class="t strong" x="0" y="264">2B model</text>
-<text class="t" x="0" y="296">Before</text>
-<path class="mark" d="M56 282H212.4q4 0 4 4V296q0 4 -4 4H56Z"><title>Before: 46.0%</title></path>
-<text class="t" x="224.4" y="296">46.0%</text>
-<text class="t strong" x="0" y="330">After</text>
-<path class="mark best" d="M56 316H270q4 0 4 4V330q0 4 -4 4H56Z"><title>After: 62.6%</title></path>
-<text class="t strong" x="282" y="330">62.6%</text>
-<line class="axis" x1="56" y1="277" x2="56" y2="341"/>
-</svg><figcaption>Average of exact-match and relaxed numerical accuracy on 2,500 ChartQA questions. For the 256M model, the scorer could read 619 answers before and 1,993 after.</figcaption></figure>
-    <p class="when">Methods and tools: Hugging Face Transformers, PEFT and TRL, QLoRA, evaluation on ChartQA.</p>
+<svg class="at-s" viewBox="0 0 350 298" role="img" aria-label="Average ChartQA score before and after QLoRA fine-tuning across three SmolVLM sizes, counting only answers the scorer could read out of 2,500 questions. SmolVLM-256M rose from 19.0% (619 readable) to 44.4% (1,993 readable); SmolVLM-500M rose from 41.4% (1,052) to 50.0% (1,507); SmolVLM-2B rose from 46.0% (1,030) to 62.6% (1,794).">
+<rect class="mark" x="0" y="6" width="10" height="10" rx="1.5"></rect>
+<text class="t small quiet" x="14" y="15">Base Instruct</text>
+<rect class="mark best" x="112" y="6" width="10" height="10" rx="1.5"></rect>
+<text class="t small quiet" x="126" y="15">After QLoRA</text>
+<line class="axis" x1="54" y1="50" x2="54" y2="292"/>
+<text class="t quiet small" x="54" y="43">0%</text>
+<line class="grid" x1="121.4" y1="50" x2="121.4" y2="292"/>
+<text class="t quiet small" x="121.4" y="43" text-anchor="middle">20%</text>
+<line class="grid" x1="188.9" y1="50" x2="188.9" y2="292"/>
+<text class="t quiet small" x="188.9" y="43" text-anchor="middle">40%</text>
+<line class="grid" x1="256.3" y1="50" x2="256.3" y2="292"/>
+<text class="t quiet small" x="256.3" y="43" text-anchor="middle">60%</text>
+<text class="t strong small" x="0" y="78">256M</text>
+<text class="t quiet small" x="0" y="95">+25.4 pp</text>
+<path class="mark" d="M54 64H115.1q3 0 3 3V74q0 3 -3 3H54Z"><title>SmolVLM-256M before: 19.0% (619 readable)</title></path>
+<text class="t quiet small" x="124.1" y="75">19.0%</text>
+<path class="mark best" d="M54 81H200.8q3 0 3 3V91q0 3 -3 3H54Z"><title>SmolVLM-256M after QLoRA: 44.4% (1,993 readable)</title></path>
+<text class="t strong small accent-text" x="209.8" y="92">44.4%</text>
+<text class="t quiet small" x="54" y="108">Readable: 619 to 1,993 of 2,500</text>
+<line class="grid" x1="0" y1="132" x2="344" y2="132"/>
+<text class="t strong small" x="0" y="156">500M</text>
+<text class="t quiet small" x="0" y="173">+8.6 pp</text>
+<path class="mark" d="M54 142H190.6q3 0 3 3V152q0 3 -3 3H54Z"><title>SmolVLM-500M before: 41.4% (1,052 readable)</title></path>
+<text class="t quiet small" x="199.6" y="153">41.4%</text>
+<path class="mark best" d="M54 159H219.7q3 0 3 3V169q0 3 -3 3H54Z"><title>SmolVLM-500M after QLoRA: 50.0% (1,507 readable)</title></path>
+<text class="t strong small accent-text" x="228.7" y="170">50.0%</text>
+<text class="t quiet small" x="54" y="186">Readable: 1,052 to 1,507 of 2,500</text>
+<line class="grid" x1="0" y1="210" x2="344" y2="210"/>
+<text class="t strong small" x="0" y="234">2B</text>
+<text class="t quiet small" x="0" y="251">+16.5 pp</text>
+<path class="mark" d="M54 220H206.2q3 0 3 3V230q0 3 -3 3H54Z"><title>SmolVLM-2B before: 46.0% (1,030 readable)</title></path>
+<text class="t quiet small" x="215.2" y="231">46.0%</text>
+<path class="mark best" d="M54 237H262q3 0 3 3V247q0 3 -3 3H54Z"><title>SmolVLM-2B after QLoRA: 62.6% (1,794 readable)</title></path>
+<text class="t strong small accent-text" x="271" y="248">62.6%</text>
+<text class="t quiet small" x="54" y="264">Readable: 1,030 to 1,794 of 2,500</text>
+</svg><figcaption>Average of exact-match and relaxed numerical accuracy on 2,500 ChartQA questions, shown beside the count of answers the scorer could parse.</figcaption></figure>
+    </div>
+    <ul class="tags" aria-label="Methods and tools">
+      <li>Hugging Face Transformers</li><li>PEFT and TRL</li><li>LoRA and QLoRA</li><li>ChartQA evaluation</li>
+    </ul>
   </div>
 </section>
 
@@ -657,7 +803,7 @@
   </main>
   <footer class="wrap foot">
     <p>Ryan Seet, Tokyo</p>
-    <p><a href="https://github.com/ignitesplash101">GitHub</a></p>
+    <p class="foot-links"><a href="/projects/">Projects</a><a href="/about/">About</a><a href="https://github.com/ignitesplash101">GitHub</a></p>
   </footer>
 </body>
 </html>

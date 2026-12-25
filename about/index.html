@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | Ryan Seet</title>
-  <meta name="description" content="Ryan Seet builds AI and quantitative systems in Tokyo, with a focus on financial risk, applied machine learning and decision tools that make uncertainty explicit.">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffca2b">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#3a2f0a">
+  <meta name="description" content="Ryan Seet builds AI and quantitative systems for financial risk in Tokyo, pairing grounded language-model research with deterministic quantitative engines.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
   <link rel="canonical" href="https://ignitesplash101.github.io/about/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="About">
-  <meta property="og:description" content="Ryan Seet builds AI and quantitative systems in Tokyo, with a focus on financial risk, applied machine learning and decision tools that make uncertainty explicit.">
+  <meta property="og:description" content="Ryan Seet builds AI and quantitative systems for financial risk in Tokyo, pairing grounded language-model research with deterministic quantitative engines.">
   <meta property="og:url" content="https://ignitesplash101.github.io/about/">
   <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
-  <meta property="og:image:alt" content="A bar chart of daily portfolio losses in early 2020 going far past a risk model’s limit.">
+  <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Ryan Seet" href="/feed.xml">
@@ -22,36 +22,62 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="field">
+  <div class="masthead">
     <header class="wrap top">
       <a class="name" href="/">Ryan Seet</a>
       <nav aria-label="Main">
         <a href="/projects/">Projects</a>
         
         <a href="/about/" aria-current="page">About</a>
-        <a href="https://github.com/ignitesplash101">GitHub</a>
+        <a class="ext" href="https://github.com/ignitesplash101">GitHub<svg class="ext-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </nav>
     </header>
   </div>
   <main id="main">
-    <div class="field"><div class="wrap intro"><h1>About</h1><p class="lead">I work where machine learning meets financial risk.</p></div></div>
-    <div class="body"><div class="wrap prose">
-<p>I’m Ryan Seet. I build AI and quantitative systems in Tokyo, with a focus on financial risk, applied machine learning, and decision tools that make uncertainty explicit.</p>
-<p>My main project is <a href="/projects/#nami">nami</a>, a stress-testing tool that keeps the language model away from the arithmetic. The rest of the <a href="/projects/">projects page</a> covers coursework at Georgia Tech, some of it done in teams.</p>
-<h2>Tools I work with</h2>
-<dl>
-<dt>Languages</dt><dd>Python, SQL, JavaScript, TypeScript</dd>
-<dt>Machine learning and quantitative work</dt><dd>PyTorch, scikit-learn, pandas, NumPy, time series, risk modelling</dd>
-<dt>Applications</dt><dd>FastAPI, React, Docker, GitHub Actions, Google Cloud</dd>
-</dl>
-<h2>Get in touch</h2>
-<p>The easiest way to reach me is through <a href="https://github.com/ignitesplash101">GitHub</a>.</p>
-<p>This is a personal site. Nothing here speaks for an employer, and nothing here is investment advice.</p>
-</div></div>
+    <div class="band"><div class="wrap intro"><h1>About</h1><p class="lead">Quantitative systems, applied machine learning, and honest model evaluation.</p></div></div>
+    <div class="body">
+<div class="wrap about-grid">
+  <div class="prose">
+    <p>I’m Ryan Seet, based in Tokyo. I work at the intersection of quantitative risk modeling and applied machine learning, focusing on decision tools that keep uncertainty and failure modes visible.</p>
+    <p>My flagship independent project is <a href="/projects/#nami">nami</a>, a portfolio stress-testing workbench written in Rust and React. Alongside it, the <a href="/projects/">projects page</a> collects graduate quantitative and machine learning studies completed at Georgia Tech, including both solo and team work.</p>
+
+    <h2>How I build models</h2>
+    <dl class="principles">
+      <dt>Separate interpretation from arithmetic</dt>
+      <dd>Language models are useful for retrieving sources, selecting historical analogs, and framing macro scenarios. Portfolio returns, factor betas, and attribution belong in deterministic, tested numerical code.</dd>
+      <dt>Test models on regime breaks</dt>
+      <dd>Calm-period averages hide fragility. A 95% VaR model that looks calibrated over a quiet year can breach 13 times in a 24-day crash, and a linear housing model that wins at ward level can lose 4× in error at 250 m resolution.</dd>
+      <dt>Publish caveats beside headline numbers</dt>
+      <dd>Every empirical claim on this site traces to a public repository and names what the test left out: noisy LLM shock sizes, unpriced capital costs, frozen portfolio weights, or denominator drift in benchmark scoring.</dd>
+    </dl>
+
+    <h2>Contact</h2>
+    <p>Code, documentation, and validation studies live on <a href="https://github.com/ignitesplash101">GitHub</a>.</p>
+    <p class="when">This is a personal site. Nothing here speaks for an employer, and nothing here is investment advice.</p>
+  </div>
+
+  <aside class="about-aside" aria-label="Technical stack and links">
+    <h2>Technical stack</h2>
+    <dl class="stack-list">
+      <dt>Languages</dt>
+      <dd>Rust, Python, SQL, TypeScript, JavaScript</dd>
+      <dt>Quantitative and ML</dt>
+      <dd>PyTorch, scikit-learn, LightGBM, nalgebra, pandas, NumPy, factor models, VaR and ES, SHAP</dd>
+      <dt>Systems and cloud</dt>
+      <dd>Axum, Tokio, FastAPI, React, Docker, GitHub Actions, Google Cloud Run</dd>
+    </dl>
+    <div class="aside-links">
+      <a class="btn btn-primary" href="https://nami-wy4mdlp7hq-an.a.run.app">Try nami live</a>
+      <a class="btn btn-subtle" href="/projects/">View all projects</a>
+      <a class="btn btn-subtle" href="https://github.com/ignitesplash101">GitHub profile</a>
+    </div>
+  </aside>
+</div>
+</div>
   </main>
   <footer class="wrap foot">
     <p>Ryan Seet, Tokyo</p>
-    <p><a href="https://github.com/ignitesplash101">GitHub</a></p>
+    <p class="foot-links"><a href="/projects/">Projects</a><a href="/about/">About</a><a href="https://github.com/ignitesplash101">GitHub</a></p>
   </footer>
 </body>
 </html>
