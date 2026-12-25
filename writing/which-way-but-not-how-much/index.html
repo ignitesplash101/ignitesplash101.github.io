@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which way, but not how much | Ryan Seet</title>
+  <meta name="description" content="Across 14 past crises run in backdated leave-one-out tests, nami’s language model got portfolio direction right 75% of the time, while keeping average shock sizes near 8% even in major crashes.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
+  <link rel="canonical" href="https://ignitesplash101.github.io/writing/which-way-but-not-how-much/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Which way, but not how much">
+  <meta property="og:description" content="Across 14 past crises run in backdated leave-one-out tests, nami’s language model got portfolio direction right 75% of the time, while keeping average shock sizes near 8% even in major crashes.">
+  <meta property="og:url" content="https://ignitesplash101.github.io/writing/which-way-but-not-how-much/">
+  <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
+  <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="Ryan Seet" href="/feed.xml">
+  <link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="masthead">
+    <header class="wrap top">
+      <a class="name" href="/">Ryan Seet</a>
+      <nav aria-label="Main">
+        <a href="/projects/">Projects</a>
+        <a href="/writing/" aria-current="page">Writing</a>
+        <a href="/about/">About</a>
+        <a class="ext" href="https://github.com/ignitesplash101">GitHub<svg class="ext-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </nav>
+    </header>
+  </div>
+  <main id="main">
+    <div class="band">
+<div class="wrap intro intro-post">
+  <p class="crumb"><a href="/writing/">Writing</a></p>
+  <h1>Which way, but not how much</h1>
+  <p class="lead">Across 14 past crises run in backdated leave-one-out tests, nami’s language model got portfolio direction right 75% of the time, while keeping average shock sizes near 8% even in major crashes.</p>
+  <p class="when"><time datetime="2026-12-25">25 December 2026</time></p>
+</div>
+</div>
+    <div class="body">
+
+<article class="wrap prose"><p><a href="/projects/#nami">nami</a> splits portfolio stress testing into two layers: a language model proposes factor moves for a described macro shock, and a factor engine translates those moves into portfolio returns. Evaluating the system requires testing both halves separately.</p>
+<p>The factor engine is the easier half to test. Given realized factor moves across 88 event and portfolio pairs, the current engine lands within 2.86 percentage points of actual returns on average (r = 0.98). This note looks at the harder half: how well the language model sizes the shocks.</p>
+<h2>Experimental setup</h2>
+<p>I took 14 market episodes from 2019 to 2025 and prompted nami as of the trading day before each one began, with the event itself excluded from the analog list. Running those prompts across four sample portfolios gave 56 backdated pairs.</p>
+<p>This study ran in October 2026. The underlying model, prompt version, and regression engine have changed since then and the calibration run has not yet been repeated, so these figures measure that specific pipeline snapshot.</p>
+<figure class="chart chart-shocks"><svg class="at-m" viewBox="0 0 660 484" role="img" aria-label="Fourteen past events for a world stock portfolio: the return nami gave when asked as of the day before, averaged over three runs, and the realized return. In the COVID crash nami said minus 10.5% and the realized figure was minus 29.5%. In the rebound it said plus 0.6% and the realized figure was plus 92.8%.">
+<circle class="point hollow" cx="219" cy="12" r="4.5"></circle>
+<text class="t small quiet" x="228" y="16">nami (3-run mean)</text>
+<circle class="point solid" cx="375" cy="12" r="4.5"></circle>
+<text class="t small quiet" x="384" y="16">Realized market return</text>
+<line class="grid" x1="246" y1="48" x2="246" y2="484"/>
+<text class="t quiet small" x="246" y="40" text-anchor="middle">−25%</text>
+<line class="axis" x1="326" y1="48" x2="326" y2="484"/>
+<text class="t quiet small" x="326" y="40" text-anchor="middle">0%</text>
+<line class="grid" x1="406" y1="48" x2="406" y2="484"/>
+<text class="t quiet small" x="406" y="40" text-anchor="middle">+25%</text>
+<line class="grid" x1="486" y1="48" x2="486" y2="484"/>
+<text class="t quiet small" x="486" y="40" text-anchor="middle">+50%</text>
+<line class="grid" x1="566" y1="48" x2="566" y2="484"/>
+<text class="t quiet small" x="566" y="40" text-anchor="middle">+75%</text>
+<line class="grid" x1="646" y1="48" x2="646" y2="484"/>
+<text class="t quiet small" x="646" y="40" text-anchor="end">+100%</text>
+<text class="t small" x="0" y="75.5">COVID crash, 2020</text>
+<line class="link" x1="292.3" y1="71" x2="231.6" y2="71"/>
+<circle class="point hollow" cx="292.3" cy="71" r="5"><title>COVID crash, 2020: nami −10.5%, realized −29.5%</title></circle>
+<circle class="point solid" cx="231.6" cy="71" r="5"><title>COVID crash, 2020: nami −10.5%, realized −29.5%</title></circle>
+<rect class="stripe" x="0" y="86" width="660" height="30"></rect>
+<text class="t small" x="0" y="105.5">Inflation and Ukraine, 2022</text>
+<line class="link" x1="303.8" y1="101" x2="245.1" y2="101"/>
+<circle class="point hollow" cx="303.8" cy="101" r="5"><title>Inflation and Ukraine, 2022: nami −7.0%, realized −25.3%</title></circle>
+<circle class="point solid" cx="245.1" cy="101" r="5"><title>Inflation and Ukraine, 2022: nami −7.0%, realized −25.3%</title></circle>
+<text class="t small" x="0" y="135.5">Rates higher for longer, 2023</text>
+<line class="link" x1="281.5" y1="131" x2="299.8" y2="131"/>
+<circle class="point hollow" cx="281.5" cy="131" r="5"><title>Rates higher for longer, 2023: nami −13.9%, realized −8.2%</title></circle>
+<circle class="point solid" cx="299.8" cy="131" r="5"><title>Rates higher for longer, 2023: nami −13.9%, realized −8.2%</title></circle>
+<rect class="stripe" x="0" y="146" width="660" height="30"></rect>
+<text class="t small" x="0" y="165.5">Yen carry unwind, 2024</text>
+<line class="link" x1="316.5" y1="161" x2="302.1" y2="161"/>
+<circle class="point hollow" cx="316.5" cy="161" r="5"><title>Yen carry unwind, 2024: nami −3.0%, realized −7.5%</title></circle>
+<circle class="point solid" cx="302.1" cy="161" r="5"><title>Yen carry unwind, 2024: nami −3.0%, realized −7.5%</title></circle>
+<text class="t small" x="0" y="195.5">Rates tantrum, 2021</text>
+<line class="link" x1="312.9" y1="191" x2="302.3" y2="191"/>
+<circle class="point hollow" cx="312.9" cy="191" r="5"><title>Rates tantrum, 2021: nami −4.1%, realized −7.4%</title></circle>
+<circle class="point solid" cx="302.3" cy="191" r="5"><title>Rates tantrum, 2021: nami −4.1%, realized −7.4%</title></circle>
+<rect class="stripe" x="0" y="206" width="660" height="30"></rect>
+<text class="t small" x="0" y="225.5">Trade war, 2019</text>
+<line class="link" x1="275.1" y1="221" x2="310.4" y2="221"/>
+<circle class="point hollow" cx="275.1" cy="221" r="5"><title>Trade war, 2019: nami −15.9%, realized −4.9%</title></circle>
+<circle class="point solid" cx="310.4" cy="221" r="5"><title>Trade war, 2019: nami −15.9%, realized −4.9%</title></circle>
+<text class="t small" x="0" y="255.5">Evergrande, 2021</text>
+<line class="link" x1="298.9" y1="251" x2="310.6" y2="251"/>
+<circle class="point hollow" cx="298.9" cy="251" r="5"><title>Evergrande, 2021: nami −8.5%, realized −4.8%</title></circle>
+<circle class="point solid" cx="310.6" cy="251" r="5"><title>Evergrande, 2021: nami −8.5%, realized −4.8%</title></circle>
+<rect class="stripe" x="0" y="266" width="660" height="30"></rect>
+<text class="t small" x="0" y="285.5">AI spending shock, 2025</text>
+<line class="link" x1="306.4" y1="281" x2="319.4" y2="281"/>
+<circle class="point hollow" cx="306.4" cy="281" r="5"><title>AI spending shock, 2025: nami −6.1%, realized −2.1%</title></circle>
+<circle class="point solid" cx="319.4" cy="281" r="5"><title>AI spending shock, 2025: nami −6.1%, realized −2.1%</title></circle>
+<text class="t small" x="0" y="315.5">UK gilt crisis, 2022</text>
+<line class="link" x1="307.6" y1="311" x2="322.4" y2="311"/>
+<circle class="point hollow" cx="307.6" cy="311" r="5"><title>UK gilt crisis, 2022: nami −5.8%, realized −1.1%</title></circle>
+<circle class="point solid" cx="322.4" cy="311" r="5"><title>UK gilt crisis, 2022: nami −5.8%, realized −1.1%</title></circle>
+<rect class="stripe" x="0" y="326" width="660" height="30"></rect>
+<text class="t small" x="0" y="345.5">Vaccine rotation, 2020</text>
+<line class="link" x1="433.9" y1="341" x2="345.4" y2="341"/>
+<circle class="point hollow" cx="433.9" cy="341" r="5"><title>Vaccine rotation, 2020: nami +33.7%, realized +6.1%</title></circle>
+<circle class="point solid" cx="345.4" cy="341" r="5"><title>Vaccine rotation, 2020: nami +33.7%, realized +6.1%</title></circle>
+<text class="t small" x="0" y="375.5">SVB and US banks, 2023</text>
+<line class="link" x1="302.4" y1="371" x2="352.1" y2="371"/>
+<circle class="point hollow" cx="302.4" cy="371" r="5"><title>SVB and US banks, 2023: nami −7.4%, realized +8.2%</title></circle>
+<circle class="point solid" cx="352.1" cy="371" r="5"><title>SVB and US banks, 2023: nami −7.4%, realized +8.2%</title></circle>
+<rect class="stripe" x="0" y="386" width="660" height="30"></rect>
+<text class="t small" x="0" y="405.5">US tariffs, 2025</text>
+<line class="link" x1="289" y1="401" x2="356" y2="401"/>
+<circle class="point hollow" cx="289" cy="401" r="5"><title>US tariffs, 2025: nami −11.6%, realized +9.4%</title></circle>
+<circle class="point solid" cx="356" cy="401" r="5"><title>US tariffs, 2025: nami −11.6%, realized +9.4%</title></circle>
+<text class="t small" x="0" y="435.5">Fed pivot rally, 2023</text>
+<line class="link" x1="382.7" y1="431" x2="381.5" y2="431"/>
+<circle class="point hollow" cx="382.7" cy="431" r="5"><title>Fed pivot rally, 2023: nami +17.7%, realized +17.4%</title></circle>
+<circle class="point solid" cx="381.5" cy="431" r="5"><title>Fed pivot rally, 2023: nami +17.7%, realized +17.4%</title></circle>
+<rect class="stripe" x="0" y="446" width="660" height="30"></rect>
+<text class="t small" x="0" y="465.5">Rebound from COVID, 2020</text>
+<line class="link" x1="328" y1="461" x2="623" y2="461"/>
+<circle class="point hollow" cx="328" cy="461" r="5"><title>Rebound from COVID, 2020: nami +0.6%, realized +92.8%</title></circle>
+<circle class="point solid" cx="623" cy="461" r="5"><title>Rebound from COVID, 2020: nami +0.6%, realized +92.8%</title></circle>
+</svg>
+<svg class="at-s" viewBox="0 0 350 736" role="img" aria-label="Fourteen past events for a world stock portfolio: the return nami gave when asked as of the day before, averaged over three runs, and the realized return. In the COVID crash nami said minus 10.5% and the realized figure was minus 29.5%. In the rebound it said plus 0.6% and the realized figure was plus 92.8%.">
+<circle class="point hollow" cx="5" cy="12" r="4.5"></circle>
+<text class="t small quiet" x="14" y="16">nami (3-run mean)</text>
+<circle class="point solid" cx="153" cy="12" r="4.5"></circle>
+<text class="t small quiet" x="162" y="16">Realized market return</text>
+<line class="grid" x1="32.3" y1="48" x2="32.3" y2="736"/>
+<text class="t quiet small" x="32.3" y="40" text-anchor="middle">−25%</text>
+<line class="axis" x1="93" y1="48" x2="93" y2="736"/>
+<text class="t quiet small" x="93" y="40" text-anchor="middle">0%</text>
+<line class="grid" x1="214.5" y1="48" x2="214.5" y2="736"/>
+<text class="t quiet small" x="214.5" y="40" text-anchor="middle">+50%</text>
+<line class="grid" x1="336" y1="48" x2="336" y2="736"/>
+<text class="t quiet small" x="336" y="40" text-anchor="end">+100%</text>
+<text class="t small halo" x="0" y="75">COVID crash, 2020</text>
+<line class="link" x1="67.4" y1="90" x2="21.4" y2="90"/>
+<circle class="point hollow" cx="67.4" cy="90" r="5"><title>COVID crash, 2020: nami −10.5%, realized −29.5%</title></circle>
+<circle class="point solid" cx="21.4" cy="90" r="5"><title>COVID crash, 2020: nami −10.5%, realized −29.5%</title></circle>
+<text class="t small halo" x="0" y="123">Inflation and Ukraine, 2022</text>
+<line class="link" x1="76.2" y1="138" x2="31.6" y2="138"/>
+<circle class="point hollow" cx="76.2" cy="138" r="5"><title>Inflation and Ukraine, 2022: nami −7.0%, realized −25.3%</title></circle>
+<circle class="point solid" cx="31.6" cy="138" r="5"><title>Inflation and Ukraine, 2022: nami −7.0%, realized −25.3%</title></circle>
+<text class="t small halo" x="0" y="171">Rates higher for longer, 2023</text>
+<line class="link" x1="59.3" y1="186" x2="73.1" y2="186"/>
+<circle class="point hollow" cx="59.3" cy="186" r="5"><title>Rates higher for longer, 2023: nami −13.9%, realized −8.2%</title></circle>
+<circle class="point solid" cx="73.1" cy="186" r="5"><title>Rates higher for longer, 2023: nami −13.9%, realized −8.2%</title></circle>
+<text class="t small halo" x="0" y="219">Yen carry unwind, 2024</text>
+<line class="link" x1="85.8" y1="234" x2="74.9" y2="234"/>
+<circle class="point hollow" cx="85.8" cy="234" r="5"><title>Yen carry unwind, 2024: nami −3.0%, realized −7.5%</title></circle>
+<circle class="point solid" cx="74.9" cy="234" r="5"><title>Yen carry unwind, 2024: nami −3.0%, realized −7.5%</title></circle>
+<text class="t small halo" x="0" y="267">Rates tantrum, 2021</text>
+<line class="link" x1="83.1" y1="282" x2="75" y2="282"/>
+<circle class="point hollow" cx="83.1" cy="282" r="5"><title>Rates tantrum, 2021: nami −4.1%, realized −7.4%</title></circle>
+<circle class="point solid" cx="75" cy="282" r="5"><title>Rates tantrum, 2021: nami −4.1%, realized −7.4%</title></circle>
+<text class="t small halo" x="0" y="315">Trade war, 2019</text>
+<line class="link" x1="54.4" y1="330" x2="81.2" y2="330"/>
+<circle class="point hollow" cx="54.4" cy="330" r="5"><title>Trade war, 2019: nami −15.9%, realized −4.9%</title></circle>
+<circle class="point solid" cx="81.2" cy="330" r="5"><title>Trade war, 2019: nami −15.9%, realized −4.9%</title></circle>
+<text class="t small halo" x="0" y="363">Evergrande, 2021</text>
+<line class="link" x1="72.4" y1="378" x2="81.3" y2="378"/>
+<circle class="point hollow" cx="72.4" cy="378" r="5"><title>Evergrande, 2021: nami −8.5%, realized −4.8%</title></circle>
+<circle class="point solid" cx="81.3" cy="378" r="5"><title>Evergrande, 2021: nami −8.5%, realized −4.8%</title></circle>
+<text class="t small halo" x="0" y="411">AI spending shock, 2025</text>
+<line class="link" x1="78.2" y1="426" x2="88" y2="426"/>
+<circle class="point hollow" cx="78.2" cy="426" r="5"><title>AI spending shock, 2025: nami −6.1%, realized −2.1%</title></circle>
+<circle class="point solid" cx="88" cy="426" r="5"><title>AI spending shock, 2025: nami −6.1%, realized −2.1%</title></circle>
+<text class="t small halo" x="0" y="459">UK gilt crisis, 2022</text>
+<line class="link" x1="79.1" y1="474" x2="90.3" y2="474"/>
+<circle class="point hollow" cx="79.1" cy="474" r="5"><title>UK gilt crisis, 2022: nami −5.8%, realized −1.1%</title></circle>
+<circle class="point solid" cx="90.3" cy="474" r="5"><title>UK gilt crisis, 2022: nami −5.8%, realized −1.1%</title></circle>
+<text class="t small halo" x="0" y="507">Vaccine rotation, 2020</text>
+<line class="link" x1="175" y1="522" x2="107.8" y2="522"/>
+<circle class="point hollow" cx="175" cy="522" r="5"><title>Vaccine rotation, 2020: nami +33.7%, realized +6.1%</title></circle>
+<circle class="point solid" cx="107.8" cy="522" r="5"><title>Vaccine rotation, 2020: nami +33.7%, realized +6.1%</title></circle>
+<text class="t small halo" x="0" y="555">SVB and US banks, 2023</text>
+<line class="link" x1="75.1" y1="570" x2="112.9" y2="570"/>
+<circle class="point hollow" cx="75.1" cy="570" r="5"><title>SVB and US banks, 2023: nami −7.4%, realized +8.2%</title></circle>
+<circle class="point solid" cx="112.9" cy="570" r="5"><title>SVB and US banks, 2023: nami −7.4%, realized +8.2%</title></circle>
+<text class="t small halo" x="0" y="603">US tariffs, 2025</text>
+<line class="link" x1="65" y1="618" x2="115.8" y2="618"/>
+<circle class="point hollow" cx="65" cy="618" r="5"><title>US tariffs, 2025: nami −11.6%, realized +9.4%</title></circle>
+<circle class="point solid" cx="115.8" cy="618" r="5"><title>US tariffs, 2025: nami −11.6%, realized +9.4%</title></circle>
+<text class="t small halo" x="0" y="651">Fed pivot rally, 2023</text>
+<line class="link" x1="136.1" y1="666" x2="135.2" y2="666"/>
+<circle class="point hollow" cx="136.1" cy="666" r="5"><title>Fed pivot rally, 2023: nami +17.7%, realized +17.4%</title></circle>
+<circle class="point solid" cx="135.2" cy="666" r="5"><title>Fed pivot rally, 2023: nami +17.7%, realized +17.4%</title></circle>
+<text class="t small halo" x="0" y="699">Rebound from COVID, 2020</text>
+<line class="link" x1="94.6" y1="714" x2="318.5" y2="714"/>
+<circle class="point hollow" cx="94.6" cy="714" r="5"><title>Rebound from COVID, 2020: nami +0.6%, realized +92.8%</title></circle>
+<circle class="point solid" cx="318.5" cy="714" r="5"><title>Rebound from COVID, 2020: nami +0.6%, realized +92.8%</title></circle>
+</svg><figcaption>MSCI World proxy across 14 historical episodes. Hollow circles show nami’s three-run mean; solid circles show the realized market return.</figcaption></figure>
+<h2>Right direction, compressed magnitude</h2>
+<p>Across the 56 pairs, nami matched the sign of the realized portfolio move 75% of the time. Magnitude calibration is where it broke down:</p>
+<div class="scroll" tabindex="0" role="group" aria-label="Table"><table><thead>
+<tr>
+<th>Realized move</th>
+<th style="text-align:right">Pairs</th>
+<th style="text-align:right">Mean realized size</th>
+<th style="text-align:right">Mean size from nami</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Under 15%</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">5.8%</td>
+<td style="text-align:right">8.2%</td>
+</tr>
+<tr>
+<td>15% or more</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">38.0%</td>
+<td style="text-align:right">8.4%</td>
+</tr>
+</tbody>
+</table></div><p>Single outputs ranged from near zero to 34%, without tracking how large the real move turned out to be. Whether an episode moved markets 6% or 38%, nami’s average magnitude hovered near 8%: slightly dramatic on routine pullbacks, and far too mild on extreme crashes and rebounds.</p>
+<h2>Does pure history beat the model?</h2>
+<p>If LLM shock sizes compress toward the middle, the obvious alternative is to keep the model’s factor selection and replace its magnitudes with historical medians from the selected analogs. I set a pre-registered gate before running the evaluation: the language model keeps magnitude ownership only if its completed shocks beat analog-median magnitudes.</p>
+<div class="scroll" tabindex="0" role="group" aria-label="Table"><table><thead>
+<tr>
+<th>Source of shock magnitudes</th>
+<th style="text-align:right">Mean absolute error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language model (covariance-completed)</td>
+<td style="text-align:right">13.7 pp</td>
+</tr>
+<tr>
+<td>Analog-median magnitudes on the same factors</td>
+<td style="text-align:right">16.0 pp</td>
+</tr>
+<tr>
+<td>Mean realized vector of selected analogs</td>
+<td style="text-align:right">15.0 pp</td>
+</tr>
+<tr>
+<td>Realized factor vector through that engine version</td>
+<td style="text-align:right">3.5 pp</td>
+</tr>
+</tbody>
+</table></div><p>The language model passed the test. Against analog-median sizes, it cut error by 2.3 percentage points (95% bootstrap interval: 0.8 to 3.9). Against the plain analog mean, the gap shrank to 1.2 points. Even so, 13.7 percentage points is a wide miss compared with the 3.5-point engine error on that same snapshot.</p>
+<h2>Four reasons to read this cautiously</h2>
+<ul>
+<li><strong>Training-data contamination flatters the model.</strong> Although prices and analogs were filtered to the pre-event date, the language model’s weights already contain post-event history. A real out-of-sample crisis could narrow its lead over history.</li>
+<li><strong>Peak-to-trough windows are unreachable ex ante.</strong> Several registry windows run from exact peak to trough (such as the 2020 COVID crash). No pre-event prompt can realistically forecast exact episode endpoints.</li>
+<li><strong>Sampling variance still spikes on hard prompts.</strong> Across repeated runs of the same prompt, median headline standard deviation was 1.3 percentage points, while the worst episode spread hit 14.7 points.</li>
+<li><strong>Portfolio weights are frozen to today.</strong> All four sample books replay current cap-weighted holdings over historical windows.</li>
+</ul>
+<p>In practice, I use a nami output to see which factors move and in what direction, then adjust the overall shock size with the app’s severity slider.</p>
+<p>Every pair and bootstrap interval is published <a href="https://github.com/ignitesplash101/nami/blob/main/docs/shock-calibration.md">in the nami repository</a>.</p>
+</article>
+<nav class="wrap post-end" aria-label="Continue reading">
+  <a href="/writing/">All writing</a>
+  <a href="/projects/">Explore projects</a>
+</nav>
+</div>
+  </main>
+  <footer class="wrap foot">
+    <p>Ryan Seet, Tokyo</p>
+    <p class="foot-links"><a href="/projects/">Projects</a><a href="/about/">About</a><a href="https://github.com/ignitesplash101">GitHub</a><a href="/feed.xml">RSS feed</a></p>
+  </footer>
+</body>
+</html>

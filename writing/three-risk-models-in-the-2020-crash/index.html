@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three risk models in the 2020 crash | Ryan Seet</title>
+  <meta name="description" content="Two standard VaR models broke on 13 of 24 crash days and an LSTM broke on 6. Why the gap happened, and what breach counts leave out.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f141a">
+  <link rel="canonical" href="https://ignitesplash101.github.io/writing/three-risk-models-in-the-2020-crash/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Three risk models in the 2020 crash">
+  <meta property="og:description" content="Two standard VaR models broke on 13 of 24 crash days and an LSTM broke on 6. Why the gap happened, and what breach counts leave out.">
+  <meta property="og:url" content="https://ignitesplash101.github.io/writing/three-risk-models-in-the-2020-crash/">
+  <meta property="og:image" content="https://ignitesplash101.github.io/assets/og.png">
+  <meta property="og:image:alt" content="Daily log returns of a US equity portfolio in early 2020 breaching a historical 95% Value-at-Risk limit on 13 of 24 trading days.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="Ryan Seet" href="/feed.xml">
+  <link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="masthead">
+    <header class="wrap top">
+      <a class="name" href="/">Ryan Seet</a>
+      <nav aria-label="Main">
+        <a href="/projects/">Projects</a>
+        <a href="/writing/" aria-current="page">Writing</a>
+        <a href="/about/">About</a>
+        <a class="ext" href="https://github.com/ignitesplash101">GitHub<svg class="ext-icon" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </nav>
+    </header>
+  </div>
+  <main id="main">
+    <div class="band">
+<div class="wrap intro intro-post">
+  <p class="crumb"><a href="/writing/">Writing</a></p>
+  <h1>Three risk models in the 2020 crash</h1>
+  <p class="lead">Two standard VaR models broke on 13 of 24 crash days and an LSTM broke on 6. Why the gap happened, and what breach counts leave out.</p>
+  <p class="when"><time datetime="2026-12-25">25 December 2026</time></p>
+</div>
+</div>
+    <div class="body">
+
+<article class="wrap prose"><p>A one-day 95% Value-at-Risk limit answers a narrow question: what daily loss should a portfolio exceed roughly once every 20 trading days?</p>
+<p class='katex-block'><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Pr</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>&lt;</mo><mo>−</mo><msub><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">R</mi></mrow><mrow><mn>95</mn><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo fence="true">)</mo></mrow><mo>=</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">\Pr\left(r_t &lt; -\mathrm{VaR}_{95,t}\right) = 0.05
+</annotation></semantics></math></span></p>
+<p>When losses pass that threshold week after week, the model is lagging behind current volatility. For a 2024 Georgia Tech course project, I compared three daily VaR methods across seven US equity portfolios (435 S&amp;P 500 stocks over 3,771 trading days). The clearest test turned out to be the shortest: the 24 trading days from 18 February to 20 March 2020.</p>
+<h2>What happened in the 24-day crash window</h2>
+<p>At a 95% confidence level, 24 trading days should produce roughly one breach. On the market-cap-weighted US portfolio, all three models broke:</p>
+<figure class="chart chart-var-methods"><svg class="at-m" viewBox="0 0 660 308" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
+<rect class="mark" x="48" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="61" y="15.5">Within limit</text>
+<rect class="breach" x="144" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="157" y="15.5">Breach</text>
+<line class="threshold" x1="216" y1="11.5" x2="230" y2="11.5"/>
+<text class="t small quiet" x="234" y="15.5">95% VaR</text>
+<text class="t small quiet" x="652" y="15.5" text-anchor="end">Expected: ~1 breach in 24 days</text>
+<line class="grid" x1="48" y1="74" x2="234.7" y2="74"/>
+<text class="t quiet small" x="41" y="78.5" text-anchor="end">+10%</text>
+<line class="grid" x1="48" y1="116" x2="234.7" y2="116"/>
+<text class="t quiet small" x="41" y="120.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="41" y="162.5" text-anchor="end">0%</text>
+<line class="grid" x1="48" y1="200" x2="234.7" y2="200"/>
+<text class="t quiet small" x="41" y="204.5" text-anchor="end">−5%</text>
+<line class="grid" x1="48" y1="242" x2="234.7" y2="242"/>
+<text class="t quiet small" x="41" y="246.5" text-anchor="end">−10%</text>
+<line class="grid" x1="48" y1="284" x2="234.7" y2="284"/>
+<text class="t quiet small" x="41" y="288.5" text-anchor="end">−15%</text>
+<rect class="mark" x="49" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="56.8" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="64.6" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="72.3" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="80.1" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
+<rect class="breach" x="87.9" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="95.7" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="103.4" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="111.2" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
+<rect class="mark" x="119" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="126.8" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="134.6" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
+<rect class="breach" x="142.3" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="150.1" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="157.9" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="165.7" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="173.4" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="181.2" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="189" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
+<rect class="breach" x="196.8" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="204.6" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
+<rect class="breach" x="212.3" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="220.1" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
+<rect class="breach" x="227.9" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
+<line class="axis" x1="48" y1="158" x2="234.7" y2="158"/>
+<path class="threshold" d="M48 170H55.8V170H63.6V170H71.3V170H79.1V170.3H86.9V170.6H94.7V170.8H102.4V170.8H110.2V170.9H118V170.9H125.8V170.9H133.6V171.3H141.3V171.3H149.1V171.5H156.9V171.8H164.7V172H172.4V172H180.2V172.2H188V172.3H195.8V172.3H203.6V172.4H211.3V172.4H219.1V172.6H226.9V172.6H234.7"/>
+<text class="t strong" x="48" y="49">Historical (4 yr)</text>
+<text class="t strong small breach-text" x="48" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="48" y="300">18 Feb</text>
+<text class="t quiet small" x="234.7" y="300" text-anchor="end">20 Mar</text>
+<line class="grid" x1="256.7" y1="74" x2="443.3" y2="74"/>
+<line class="grid" x1="256.7" y1="116" x2="443.3" y2="116"/>
+<line class="grid" x1="256.7" y1="200" x2="443.3" y2="200"/>
+<line class="grid" x1="256.7" y1="242" x2="443.3" y2="242"/>
+<line class="grid" x1="256.7" y1="284" x2="443.3" y2="284"/>
+<rect class="mark" x="257.7" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="265.4" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
+<rect class="mark" x="273.2" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="281" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
+<rect class="breach" x="288.8" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
+<rect class="breach" x="296.6" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
+<rect class="mark" x="304.3" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="312.1" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="319.9" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
+<rect class="mark" x="327.7" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="335.4" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="343.2" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="351" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="358.8" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="366.6" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="374.3" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
+<rect class="breach" x="382.1" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
+<rect class="breach" x="389.9" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
+<rect class="mark" x="397.7" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
+<rect class="breach" x="405.4" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
+<rect class="mark" x="413.2" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
+<rect class="breach" x="421" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
+<rect class="mark" x="428.8" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
+<rect class="breach" x="436.6" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
+<line class="axis" x1="256.7" y1="158" x2="443.3" y2="158"/>
+<path class="threshold" d="M256.7 169.5H264.4V169.2H272.2V169.5H280V168.3H287.8V169.1H295.6V169.5H303.3V170.4H311.1V170.4H318.9V171.1H326.7V170.6H334.4V171.4H342.2V172.2H350V172.5H357.8V172.4H365.6V172.2H373.3V174.9H381.1V175.6H388.9V175.6H396.7V179H404.4V179.6H412.2V182.8H420V184.3H427.8V184.7H435.6V184.7H443.3"/>
+<text class="t strong" x="256.7" y="49">Monte Carlo (1 yr)</text>
+<text class="t strong small breach-text" x="256.7" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="256.7" y="300">18 Feb</text>
+<text class="t quiet small" x="443.3" y="300" text-anchor="end">20 Mar</text>
+<line class="grid" x1="465.3" y1="74" x2="652" y2="74"/>
+<line class="grid" x1="465.3" y1="116" x2="652" y2="116"/>
+<line class="grid" x1="465.3" y1="200" x2="652" y2="200"/>
+<line class="grid" x1="465.3" y1="242" x2="652" y2="242"/>
+<line class="grid" x1="465.3" y1="284" x2="652" y2="284"/>
+<rect class="mark" x="466.3" y="157.1" width="5.8" height="0.9"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
+<rect class="mark" x="474.1" y="149.2" width="5.8" height="8.8"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="481.9" y="158" width="5.8" height="5"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
+<rect class="breach" x="489.7" y="158" width="5.8" height="13"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="497.4" y="158" width="5.8" height="33.4"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="505.2" y="158" width="5.8" height="26.2"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
+<rect class="mark" x="513" y="158" width="5.8" height="0.9"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
+<rect class="mark" x="520.8" y="158" width="5.8" height="41.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
+<rect class="mark" x="528.6" y="158" width="5.8" height="0.9"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="536.3" y="118.9" width="5.8" height="39.1"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
+<rect class="mark" x="544.1" y="158" width="5.8" height="24.6"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
+<rect class="mark" x="551.9" y="122.7" width="5.8" height="35.3"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
+<rect class="breach" x="559.7" y="158" width="5.8" height="29.7"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
+<rect class="mark" x="567.4" y="158" width="5.8" height="15.9"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
+<rect class="breach" x="575.2" y="158" width="5.8" height="69.4"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
+<rect class="mark" x="583" y="114" width="5.8" height="44"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
+<rect class="mark" x="590.8" y="158" width="5.8" height="41.4"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
+<rect class="breach" x="598.6" y="158" width="5.8" height="87.7"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
+<rect class="mark" x="606.3" y="81.7" width="5.8" height="76.3"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
+<rect class="breach" x="614.1" y="158" width="5.8" height="115.5"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
+<rect class="mark" x="621.9" y="111.2" width="5.8" height="46.8"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
+<rect class="mark" x="629.7" y="158" width="5.8" height="50.8"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
+<rect class="mark" x="637.4" y="141.1" width="5.8" height="16.9"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="645.2" y="158" width="5.8" height="34.5"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
+<line class="axis" x1="465.3" y1="158" x2="652" y2="158"/>
+<path class="threshold" d="M465.3 171.5H473.1V170.1H480.9V170.5H488.7V169.8H496.4V172.3H504.2V206H512V214.3H519.8V212.7H527.6V219.3H535.3V213.1H543.1V197.1H550.9V194.5H558.7V181.9H566.4V193.4H574.2V196.8H582V216H589.8V202.9H597.6V218H605.3V223.1H613.1V210.3H620.9V222.4H628.7V212.9H636.4V219.6H644.2V216.5H652"/>
+<text class="t strong" x="465.3" y="49">LSTM (252 day)</text>
+<text class="t strong small accent-text" x="465.3" y="66">6 of 24 days breached</text>
+<text class="t quiet small" x="465.3" y="300">18 Feb</text>
+<text class="t quiet small" x="652" y="300" text-anchor="end">20 Mar</text>
+</svg>
+<svg class="at-s" viewBox="0 0 350 670" role="img" aria-label="Three charts of the same 24 daily returns, 18 February to 20 March 2020, against each method’s 95% value-at-risk limit. Historical simulation was breached on 13 days, Monte Carlo on 13 and the LSTM on 6. About one breach would be expected.">
+<rect class="mark" x="46" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="59" y="15.5">Within limit</text>
+<rect class="breach" x="138" y="7" width="9" height="9" rx="1.5"></rect>
+<text class="t small quiet" x="151" y="15.5">Breach</text>
+<line class="threshold" x1="204" y1="11.5" x2="218" y2="11.5"/>
+<text class="t small quiet" x="222" y="15.5">95% VaR</text>
+<line class="grid" x1="46" y1="74" x2="344" y2="74"/>
+<text class="t quiet small" x="39" y="78.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="102" x2="344" y2="102"/>
+<text class="t quiet small" x="39" y="106.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="134.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="158" x2="344" y2="158"/>
+<text class="t quiet small" x="39" y="162.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="186" x2="344" y2="186"/>
+<text class="t quiet small" x="39" y="190.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="214" x2="344" y2="214"/>
+<text class="t quiet small" x="39" y="218.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="129.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="59.4" y="124.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="71.8" y="130" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="84.2" y="130" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="96.7" y="130" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.5%, breach</title></rect>
+<rect class="breach" x="109.1" y="130" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="121.5" y="130" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="133.9" y="130" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="146.3" y="130" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −1.5%</title></rect>
+<rect class="mark" x="158.8" y="104" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="171.2" y="130" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="183.6" y="106.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −1.6%</title></rect>
+<rect class="breach" x="196" y="130" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="208.4" y="130" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −1.6%, breach</title></rect>
+<rect class="breach" x="220.8" y="130" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="233.2" y="100.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="245.7" y="130" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="258.1" y="130" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="270.5" y="79.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −1.7%</title></rect>
+<rect class="breach" x="282.9" y="130" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="295.3" y="98.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −1.7%</title></rect>
+<rect class="breach" x="307.8" y="130" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="320.2" y="118.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −1.7%</title></rect>
+<rect class="breach" x="332.6" y="130" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −1.7%, breach</title></rect>
+<line class="axis" x1="46" y1="130" x2="344" y2="130"/>
+<path class="threshold" d="M46 138H58.4V138H70.8V138H83.2V138H95.7V138.2H108.1V138.4H120.5V138.6H132.9V138.6H145.3V138.6H157.7V138.6H170.2V138.6H182.6V138.8H195V138.8H207.4V139H219.8V139.2H232.2V139.4H244.7V139.4H257.1V139.5H269.5V139.5H281.9V139.5H294.3V139.6H306.8V139.6H319.2V139.7H331.6V139.7H344"/>
+<text class="t strong" x="46" y="49">Historical (4 yr)</text>
+<text class="t strong small breach-text" x="46" y="66">13 of 24 days breached</text>
+<text class="t quiet small" x="46" y="230">18 Feb</text>
+<text class="t quiet small" x="344" y="230" text-anchor="end">20 Mar</text>
+<line class="grid" x1="46" y1="290" x2="344" y2="290"/>
+<text class="t quiet small" x="39" y="294.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="318" x2="344" y2="318"/>
+<text class="t quiet small" x="39" y="322.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="350.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="374" x2="344" y2="374"/>
+<text class="t quiet small" x="39" y="378.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="402" x2="344" y2="402"/>
+<text class="t quiet small" x="39" y="406.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="430" x2="344" y2="430"/>
+<text class="t quiet small" x="39" y="434.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="345.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="59.4" y="340.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.3%</title></rect>
+<rect class="mark" x="71.8" y="346" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.4%</title></rect>
+<rect class="breach" x="84.2" y="346" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.2%, breach</title></rect>
+<rect class="breach" x="96.7" y="346" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.3%, breach</title></rect>
+<rect class="breach" x="109.1" y="346" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −1.4%, breach</title></rect>
+<rect class="mark" x="121.5" y="346" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −1.5%</title></rect>
+<rect class="breach" x="133.9" y="346" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −1.5%, breach</title></rect>
+<rect class="mark" x="146.3" y="346" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −1.6%</title></rect>
+<rect class="mark" x="158.8" y="320" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −1.5%</title></rect>
+<rect class="breach" x="171.2" y="346" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −1.6%, breach</title></rect>
+<rect class="mark" x="183.6" y="322.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −1.7%</title></rect>
+<rect class="breach" x="196" y="346" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="208.4" y="346" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −1.7%, breach</title></rect>
+<rect class="breach" x="220.8" y="346" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="233.2" y="316.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −2.0%</title></rect>
+<rect class="breach" x="245.7" y="346" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −2.1%, breach</title></rect>
+<rect class="breach" x="258.1" y="346" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −2.1%, breach</title></rect>
+<rect class="mark" x="270.5" y="295.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −2.5%</title></rect>
+<rect class="breach" x="282.9" y="346" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −2.6%, breach</title></rect>
+<rect class="mark" x="295.3" y="314.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −3.0%</title></rect>
+<rect class="breach" x="307.8" y="346" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −3.1%, breach</title></rect>
+<rect class="mark" x="320.2" y="334.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −3.2%</title></rect>
+<rect class="breach" x="332.6" y="346" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −3.2%, breach</title></rect>
+<line class="axis" x1="46" y1="346" x2="344" y2="346"/>
+<path class="threshold" d="M46 353.7H58.4V353.5H70.8V353.7H83.2V352.9H95.7V353.4H108.1V353.7H120.5V354.3H132.9V354.3H145.3V354.8H157.7V354.4H170.2V354.9H182.6V355.5H195V355.7H207.4V355.6H219.8V355.5H232.2V357.2H244.7V357.7H257.1V357.7H269.5V360H281.9V360.4H294.3V362.5H306.8V363.5H319.2V363.8H331.6V363.8H344"/>
+<text class="t strong" x="46" y="265">Monte Carlo (1 yr)</text>
+<text class="t strong small breach-text" x="46" y="282">13 of 24 days breached</text>
+<text class="t quiet small" x="46" y="446">18 Feb</text>
+<text class="t quiet small" x="344" y="446" text-anchor="end">20 Mar</text>
+<line class="grid" x1="46" y1="506" x2="344" y2="506"/>
+<text class="t quiet small" x="39" y="510.5" text-anchor="end">+10%</text>
+<line class="grid" x1="46" y1="534" x2="344" y2="534"/>
+<text class="t quiet small" x="39" y="538.5" text-anchor="end">+5%</text>
+<text class="t quiet small" x="39" y="566.5" text-anchor="end">0%</text>
+<line class="grid" x1="46" y1="590" x2="344" y2="590"/>
+<text class="t quiet small" x="39" y="594.5" text-anchor="end">−5%</text>
+<line class="grid" x1="46" y1="618" x2="344" y2="618"/>
+<text class="t quiet small" x="39" y="622.5" text-anchor="end">−10%</text>
+<line class="grid" x1="46" y1="646" x2="344" y2="646"/>
+<text class="t quiet small" x="39" y="650.5" text-anchor="end">−15%</text>
+<rect class="mark" x="47" y="561.4" width="10.4" height="0.9"><title>18 Feb: return +0.1%, VaR −1.6%</title></rect>
+<rect class="mark" x="59.4" y="556.1" width="10.4" height="5.9"><title>19 Feb: return +1.1%, VaR −1.4%</title></rect>
+<rect class="mark" x="71.8" y="562" width="10.4" height="3.4"><title>20 Feb: return −0.6%, VaR −1.5%</title></rect>
+<rect class="breach" x="84.2" y="562" width="10.4" height="8.6"><title>21 Feb: return −1.5%, VaR −1.4%, breach</title></rect>
+<rect class="breach" x="96.7" y="562" width="10.4" height="22.3"><title>24 Feb: return −4.0%, VaR −1.7%, breach</title></rect>
+<rect class="mark" x="109.1" y="562" width="10.4" height="17.4"><title>25 Feb: return −3.1%, VaR −5.7%</title></rect>
+<rect class="mark" x="121.5" y="562" width="10.4" height="0.9"><title>26 Feb: return −0.1%, VaR −6.7%</title></rect>
+<rect class="mark" x="133.9" y="562" width="10.4" height="27.9"><title>27 Feb: return −5.0%, VaR −6.5%</title></rect>
+<rect class="mark" x="146.3" y="562" width="10.4" height="0.9"><title>28 Feb: return 0.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="158.8" y="536" width="10.4" height="26"><title>2 Mar: return +4.7%, VaR −6.6%</title></rect>
+<rect class="mark" x="171.2" y="562" width="10.4" height="16.4"><title>3 Mar: return −2.9%, VaR −4.7%</title></rect>
+<rect class="mark" x="183.6" y="538.5" width="10.4" height="23.5"><title>4 Mar: return +4.2%, VaR −4.3%</title></rect>
+<rect class="breach" x="196" y="562" width="10.4" height="19.8"><title>5 Mar: return −3.5%, VaR −2.8%, breach</title></rect>
+<rect class="mark" x="208.4" y="562" width="10.4" height="10.6"><title>6 Mar: return −1.9%, VaR −4.2%</title></rect>
+<rect class="breach" x="220.8" y="562" width="10.4" height="46.2"><title>9 Mar: return −8.3%, VaR −4.6%, breach</title></rect>
+<rect class="mark" x="233.2" y="532.7" width="10.4" height="29.3"><title>10 Mar: return +5.2%, VaR −6.9%</title></rect>
+<rect class="mark" x="245.7" y="562" width="10.4" height="27.6"><title>11 Mar: return −4.9%, VaR −5.3%</title></rect>
+<rect class="breach" x="258.1" y="562" width="10.4" height="58.5"><title>12 Mar: return −10.4%, VaR −7.1%, breach</title></rect>
+<rect class="mark" x="270.5" y="511.2" width="10.4" height="50.8"><title>13 Mar: return +9.1%, VaR −7.7%</title></rect>
+<rect class="breach" x="282.9" y="562" width="10.4" height="77"><title>16 Mar: return −13.8%, VaR −6.2%, breach</title></rect>
+<rect class="mark" x="295.3" y="530.8" width="10.4" height="31.2"><title>17 Mar: return +5.6%, VaR −7.7%</title></rect>
+<rect class="mark" x="307.8" y="562" width="10.4" height="33.9"><title>18 Mar: return −6.1%, VaR −6.5%</title></rect>
+<rect class="mark" x="320.2" y="550.7" width="10.4" height="11.3"><title>19 Mar: return +2.0%, VaR −7.3%</title></rect>
+<rect class="mark" x="332.6" y="562" width="10.4" height="23"><title>20 Mar: return −4.1%, VaR −7.0%</title></rect>
+<line class="axis" x1="46" y1="562" x2="344" y2="562"/>
+<path class="threshold" d="M46 571H58.4V570.1H70.8V570.3H83.2V569.8H95.7V571.6H108.1V594H120.5V599.5H132.9V598.4H145.3V602.9H157.7V598.7H170.2V588H182.6V586.4H195V577.9H207.4V585.6H219.8V587.8H232.2V600.7H244.7V591.9H257.1V602H269.5V605.4H281.9V596.9H294.3V604.9H306.8V598.6H319.2V603.1H331.6V601H344"/>
+<text class="t strong" x="46" y="481">LSTM (252 day)</text>
+<text class="t strong small accent-text" x="46" y="498">6 of 24 days breached</text>
+<text class="t quiet small" x="46" y="662">18 Feb</text>
+<text class="t quiet small" x="344" y="662" text-anchor="end">20 Mar</text>
+</svg><figcaption>Daily log returns across 24 trading days against each method’s one-day 95% VaR limit. Red bars went past the limit.</figcaption></figure>
+<p>Log returns make large drops look slightly steeper than simple percentage losses. The worst session, 16 March 2020, plots at −13.8% in log terms, corresponding to a simple one-day loss of about 12.7%.</p>
+<div class="scroll" tabindex="0" role="group" aria-label="Table"><table><thead>
+<tr>
+<th>Method</th>
+<th>Lookback window</th>
+<th style="text-align:right">Breaches (of 24)</th>
+<th style="text-align:right">Limit on 21 Feb</th>
+<th style="text-align:right">Limit on 20 Mar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Historical simulation</td>
+<td>1,008 days</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">1.4%</td>
+<td style="text-align:right">1.7%</td>
+</tr>
+<tr>
+<td>Parametric Monte Carlo</td>
+<td>252 days</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">1.2%</td>
+<td style="text-align:right">3.2%</td>
+</tr>
+<tr>
+<td>Two-layer LSTM</td>
+<td>252 days</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1.4%</td>
+<td style="text-align:right">7.0%</td>
+</tr>
+</tbody>
+</table></div><p>All three models entered late February with almost identical limits, and all three missed the opening sell-off. What separated them was how quickly they widened once volatility jumped.</p>
+<h2>Why the two standard baselines lagged</h2>
+<p>Historical simulation reads the 5th percentile of the previous four years. Adding one crash session into a 1,008-day sample barely nudges the quantile. By 20 March, even after a −13.8% day, the historical limit had crept from 1.4% to 1.7%.</p>
+<pre tabindex="0" class="language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">historical_var</span><span class="token punctuation">(</span>returns<span class="token punctuation">,</span> window<span class="token operator">=</span><span class="token number">1008</span><span class="token punctuation">,</span> level<span class="token operator">=</span><span class="token number">0.95</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    recent <span class="token operator">=</span> returns<span class="token punctuation">[</span><span class="token operator">-</span>window<span class="token punctuation">:</span><span class="token punctuation">]</span>
+    <span class="token keyword">return</span> <span class="token operator">-</span>np<span class="token punctuation">.</span>percentile<span class="token punctuation">(</span>recent<span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> level<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">100</span><span class="token punctuation">)</span></code></pre>
+<p>Parametric Monte Carlo used a one-year window, so its limit more than doubled to 3.2%. Averaging 11 calm months with three volatile weeks still kept the limit too tight for the crash, giving the same 13 breaches.</p>
+<p>The LSTM reads the trailing 252 trading days in sequence, so recent swings affect its forecast right away. After the −4.0% day on 24 February, its one-day limit jumped from 1.7% to 5.7% overnight and reached 7.0% by 20 March.</p>
+<h2>What breach counts leave out</h2>
+<p><strong>Six breaches in 24 days is still a failure.</strong> That is roughly five times the nominal 5% rate.</p>
+<p><strong>Wider limits have a capital cost.</strong> By mid-March the LSTM was forecasting 6% to 8% daily VaR. Holding capital or cutting risk against limits that wide is expensive, and counting breaches misses that cost.</p>
+<p><strong>Results varied sharply across portfolios.</strong> Across the seven portfolios in the study, the LSTM ranged from 4 to 11 breaches during the same 24 days, while historical simulation and Monte Carlo stayed between 12 and 14.</p>
+<p><strong>One crash with 2024 constituents is a narrow test.</strong> The portfolios use 2024 index members and weights, which adds survivorship bias. The LSTM was trained only on pre-20 January 2020 data so it had never seen the crash, though a single crash is still one data point.</p>
+<p>What holds up is simpler: lookback length and reaction speed matter as much as model architecture, and an unweighted four-year historical window reacts slowly to sudden volatility spikes by design.</p>
+<p>The code, saved CSVs, and full report are <a href="https://github.com/ignitesplash101/LSTM_VaR_project">on GitHub</a>.</p>
+</article>
+<nav class="wrap post-end" aria-label="Continue reading">
+  <a href="/writing/">All writing</a>
+  <a href="/projects/">Explore projects</a>
+</nav>
+</div>
+  </main>
+  <footer class="wrap foot">
+    <p>Ryan Seet, Tokyo</p>
+    <p class="foot-links"><a href="/projects/">Projects</a><a href="/about/">About</a><a href="https://github.com/ignitesplash101">GitHub</a><a href="/feed.xml">RSS feed</a></p>
+  </footer>
+</body>
+</html>
